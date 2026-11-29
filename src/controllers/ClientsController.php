@@ -18,6 +18,18 @@ class ClientsController extends Controller
     // Public Methods
     // =========================================================================
 
+    public function beforeAction($action): bool
+    {
+        if (!parent::beforeAction($action)) {
+            return false;
+        }
+
+        $this->requireCpRequest();
+        $this->requireAdmin(false);
+
+        return true;
+    }
+
     public function actionIndex(): Response
     {
         $clients = Consume::$plugin->getClients()->getAllClients();
@@ -47,7 +59,7 @@ class ClientsController extends Controller
 
         if ($clientId) {
             $oldClient = $clientsService->getClientById($clientId);
-            
+
             if (!$oldClient) {
                 throw new BadRequestHttpException("Invalid client ID: $clientId");
             }
@@ -94,6 +106,7 @@ class ClientsController extends Controller
 
     public function actionRefreshSettings(): Response
     {
+        $this->requirePostRequest();
         $this->requireAcceptsJson();
 
         $clientsService = Consume::$plugin->getClients();
@@ -102,7 +115,7 @@ class ClientsController extends Controller
         $setting = $this->request->getRequiredBodyParam('setting');
 
         $client = $clientsService->getClientByHandle($clientHandle);
-        
+
         if (!$client) {
             throw new BadRequestHttpException("Invalid client: $clientHandle");
         }

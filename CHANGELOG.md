@@ -3,10 +3,11 @@
 ## Unreleased
 
 ### Changed
-- Connecting and disconnecting OAuth clients now requires an admin.
+- Managing, connecting and disconnecting clients now requires an admin.
 
 ### Fixed
 - Fixed a high-severity authorization vulnerability.
+- Fixed a high-severity information disclosure vulnerability.
 
 ## 1.0.18 - 2026-05-03
 
