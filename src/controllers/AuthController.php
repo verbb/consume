@@ -4,8 +4,10 @@ namespace verbb\consume\controllers;
 use verbb\consume\Consume;
 
 use Craft;
+use craft\elements\User;
 use craft\web\Controller;
 
+use yii\web\ForbiddenHttpException;
 use yii\web\Response;
 
 use verbb\auth\Auth;
@@ -18,7 +20,7 @@ class AuthController extends Controller
     // Properties
     // =========================================================================
 
-    protected array|int|bool $allowAnonymous = ['connect', 'callback'];
+    protected array|int|bool $allowAnonymous = ['callback'];
 
 
     // Public Methods
@@ -36,6 +38,9 @@ class AuthController extends Controller
 
     public function actionConnect(): ?Response
     {
+        $this->requireAdmin(false);
+        $this->requirePostRequest();
+
         $clientHandle = $this->request->getRequiredParam('client');
 
         try {
@@ -45,6 +50,9 @@ class AuthController extends Controller
 
             // Keep track of which client instance is for, so we can fetch it in the callback
             Session::set('clientHandle', $clientHandle);
+
+            // Keep track of who started the connection, so the callback can check they're still allowed to finish it
+            Session::set('consumeUserId', Craft::$app->getUser()->getId());
 
             return Auth::$plugin->getOAuth()->connect('consume', $client);
         } catch (Throwable $e) {
@@ -63,7 +71,9 @@ class AuthController extends Controller
     {
         // Restore the session data that we saved before authorization redirection from the cache back to session
         Session::restoreSession($this->request->getParam('state'));
-        
+
+        $this->_requireAuthorizedInitiator();
+
         // Get both the origin (failure) and redirect (success) URLs
         $origin = Session::get('origin');
         $redirect = Session::get('redirect');
@@ -117,6 +127,9 @@ class AuthController extends Controller
 
     public function actionDisconnect(): ?Response
     {
+        $this->requireAdmin(false);
+        $this->requirePostRequest();
+
         $clientHandle = $this->request->getRequiredParam('client');
 
         if (!($client = Consume::$plugin->getClients()->getClientByHandle($clientHandle))) {
@@ -127,6 +140,32 @@ class AuthController extends Controller
         Auth::$plugin->getTokens()->deleteTokenByOwnerReference('consume', $client->id);
 
         return $this->asModelSuccess($client, Craft::t('consume', '{provider} disconnected.', ['provider' => $client->providerName]), 'client');
+    }
+
+
+    // Private Methods
+    // =========================================================================
+
+    private function _requireAuthorizedInitiator(): void
+    {
+        $userId = Session::get('consumeUserId');
+
+        // Only accept callbacks for a connection started by a user who is still an active admin
+        if (!is_int($userId) && !(is_string($userId) && ctype_digit($userId))) {
+            throw new ForbiddenHttpException('The Consume connection is no longer authorized.');
+        }
+
+        $user = Craft::$app->getUsers()->getUserById((int)$userId);
+
+        if (
+            !$user ||
+            $user->getStatus() !== User::STATUS_ACTIVE ||
+            $user->locked ||
+            $user->passwordResetRequired ||
+            !$user->admin
+        ) {
+            throw new ForbiddenHttpException('The Consume connection is no longer authorized.');
+        }
     }
 
 }
