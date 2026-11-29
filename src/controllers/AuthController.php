@@ -38,7 +38,7 @@ class AuthController extends Controller
 
     public function actionConnect(): ?Response
     {
-        $this->requireAdmin(false);
+        $this->requirePermission('accessPlugin-consume');
         $this->requirePostRequest();
 
         $clientHandle = $this->request->getRequiredParam('client');
@@ -127,7 +127,7 @@ class AuthController extends Controller
 
     public function actionDisconnect(): ?Response
     {
-        $this->requireAdmin(false);
+        $this->requirePermission('accessPlugin-consume');
         $this->requirePostRequest();
 
         $clientHandle = $this->request->getRequiredParam('client');
@@ -150,7 +150,7 @@ class AuthController extends Controller
     {
         $userId = Session::get('consumeUserId');
 
-        // Only accept callbacks for a connection started by a user who is still an active admin
+        // Only accept callbacks for a connection started by a user who can still access Consume
         if (!is_int($userId) && !(is_string($userId) && ctype_digit($userId))) {
             throw new ForbiddenHttpException('The Consume connection is no longer authorized.');
         }
@@ -162,7 +162,7 @@ class AuthController extends Controller
             $user->getStatus() !== User::STATUS_ACTIVE ||
             $user->locked ||
             $user->passwordResetRequired ||
-            !$user->admin
+            !$user->can('accessPlugin-consume')
         ) {
             throw new ForbiddenHttpException('The Consume connection is no longer authorized.');
         }

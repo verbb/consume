@@ -3,7 +3,7 @@
 ## Unreleased
 
 ### Changed
-- Managing, connecting and disconnecting clients now requires an admin.
+- Managing, connecting and disconnecting clients now requires the “Access Consume” permission.
 
 ### Fixed
 - Fixed a high-severity authorization vulnerability.

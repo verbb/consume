@@ -25,7 +25,7 @@ class ClientsController extends Controller
         }
 
         $this->requireCpRequest();
-        $this->requireAdmin(false);
+        $this->requirePermission('accessPlugin-consume');
 
         return true;
     }

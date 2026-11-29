@@ -66,10 +66,6 @@ class Consume extends Plugin
 
     public function getCpNavItem(): ?array
     {
-        if (!Craft::$app->getUser()->getIsAdmin()) {
-            return null;
-        }
-
         $navItem = parent::getCpNavItem();
         $navItem['label'] = $this->getPluginName();
 
