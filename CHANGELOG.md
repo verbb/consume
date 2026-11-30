@@ -49,10 +49,10 @@
 - Route plugin settings through the plugin’s authorized settings controller.
 
 ### Fixed
-- Fixed a high-severity authorization vulnerability.
+- Fixed a high-severity authorization vulnerability. ([GHSA-4xxf-c7hg-7228](https://github.com/verbb/consume/security/advisories/GHSA-4xxf-c7hg-7228))
 - Fixed a moderate-severity information disclosure vulnerability.
 - Fixed OAuth callback transaction validation.
-- Fixed authorization for connecting and disconnecting OAuth clients.
+- Fixed authorization for connecting and disconnecting OAuth clients. ([GHSA-4xxf-c7hg-7228](https://github.com/verbb/consume/security/advisories/GHSA-4xxf-c7hg-7228))
 - Fixed OAuth callback redirects being evaluated as Twig templates.
 
 ## 2.0.18 - 2026-09-14
