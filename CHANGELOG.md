@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.19 - 2026-11-30
 
 ### Changed
 - Managing, connecting and disconnecting clients now requires the “Access Consume” permission.
