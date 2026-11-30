@@ -6,8 +6,8 @@
 - Managing, connecting and disconnecting clients now requires the “Access Consume” permission.
 
 ### Fixed
-- Fixed a high-severity authorization vulnerability.
-- Fixed a high-severity information disclosure vulnerability.
+- Fixed a high-severity authorization vulnerability. ([GHSA-4xxf-c7hg-7228](https://github.com/verbb/consume/security/advisories/GHSA-4xxf-c7hg-7228))
+- Fixed a high-severity information disclosure vulnerability. ([GHSA-4xxf-c7hg-7228](https://github.com/verbb/consume/security/advisories/GHSA-4xxf-c7hg-7228))
 
 ## 1.0.18 - 2026-05-03
 
