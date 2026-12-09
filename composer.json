@@ -42,5 +42,8 @@
         "handle": "consume",
         "changelogUrl": "https://raw.githubusercontent.com/verbb/consume/craft-5/CHANGELOG.md",
         "class": "verbb\\consume\\Consume"
+    },
+    "config": {
+        "sort-packages": true
     }
 }
