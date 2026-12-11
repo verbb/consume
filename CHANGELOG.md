@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.0.26 - 2026-12-11
 
 ### Added
 - Added a Microsoft Entra client for connecting to the Microsoft Graph API with work, school or personal Microsoft accounts. ([#24](https://github.com/verbb/consume/issues/24))
