@@ -61,6 +61,7 @@ Consume includes OAuth clients for more than 80 API providers.
 - Mastodon
 - Meetup
 - Microsoft
+- Microsoft Entra
 - Mollie
 - Odnoklassniki
 - PayPal

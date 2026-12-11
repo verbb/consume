@@ -108,6 +108,7 @@ class Clients extends Component
             oauthTypes\Mastodon::class,
             oauthTypes\Meetup::class,
             oauthTypes\Microsoft::class,
+            oauthTypes\MicrosoftEntra::class,
             oauthTypes\Mollie::class,
             oauthTypes\Odnoklassniki::class,
             oauthTypes\PayPal::class,
@@ -181,6 +182,7 @@ class Clients extends Component
             $config['errorMessage'] = $e->getMessage();
             $config['expectedType'] = $config['type'];
             unset($config['type']);
+
             return new MissingClient($config);
         }
     }
@@ -278,6 +280,7 @@ class Clients extends Component
 
         if ($runValidation && !$client->validate()) {
             Consume::info('Client not saved due to validation error.');
+
             return false;
         }
 

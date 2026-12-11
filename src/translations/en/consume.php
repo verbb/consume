@@ -54,6 +54,7 @@ return [
   'Key' => 'Key',
   'Key File ID' => 'Key File ID',
   'Key File Path' => 'Key File Path',
+  'Microsoft Entra' => 'Microsoft Entra',
   'Missing Client' => 'Missing Client',
   'New client' => 'New client',
   'No client exists with the ID “{id}”.' => 'No client exists with the ID “{id}”.',

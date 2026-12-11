@@ -56,6 +56,7 @@ Consume integrates with the following providers:
 - [Mastodon](https://mastodon.social)
 - [Meetup](https://meetup.com)
 - [Microsoft](https://microsoft.com)
+- [Microsoft Entra](https://www.microsoft.com/security/business/microsoft-entra)
 - [Mollie](https://mollie.com)
 - [Odnoklassniki](https://ok.ru)
 - [PayPal](https://paypal.com)
@@ -792,6 +793,10 @@ Follow the below steps to connect to the Meetup API.
 ## Microsoft
 Follow the below steps to connect to the Microsoft API.
 
+:::tip
+The Microsoft client uses the older Microsoft account (Live) endpoints, which only accept personal Microsoft accounts. For work or school accounts, or the Microsoft Graph API, use the [Microsoft Entra](#microsoft-entra) client instead.
+:::
+
 ### Connect to the Microsoft API
 1. Go to the <a href="https://portal.azure.com/" target="_blank">Azure Portal</a> and login to your account.
 1. Navigate to **App registrations**.
@@ -802,6 +807,26 @@ Follow the below steps to connect to the Microsoft API.
 1. Navigate to **Certificates & secrets** → **Client secrets**.
 1. Click the **New client secret** button.
 1. Copy the **Client Secret** from Microsoft and paste in the **Client Secret** field in Consume.
+
+## Microsoft Entra
+Follow the below steps to connect to the Microsoft Graph API through Microsoft Entra.
+
+### Connect to the Microsoft Entra API
+1. Go to the <a href="https://entra.microsoft.com/" target="_blank">Microsoft Entra admin center</a> and login to your account.
+1. Navigate to **Applications** → **App registrations**.
+1. Click the **New registration** button.
+1. Fill in the details, and under **Supported account types**, choose which accounts can connect.
+1. For the **Redirect URI** field, select **Web** and enter the value from the **Redirect URI** field in Consume.
+1. Click the **Register** button.
+1. On the **Overview** page copy the **Application (client) ID** and paste in the **Client ID** field in Consume.
+1. If your app only accepts accounts from your organisation, copy the **Directory (tenant) ID** and paste in the **Tenant** field in Consume. Otherwise, leave it as `common`.
+1. Navigate to **Certificates & secrets** → **Client secrets**.
+1. Click the **New client secret** button.
+1. Copy the **Value** of the new secret and paste in the **Client Secret** field in Consume.
+1. Navigate to **API permissions** and add the Microsoft Graph permissions your requests need, such as `Calendars.Read`.
+1. Add the same permissions to the **Scopes** field in Consume, along with `offline_access` so the connection can be refreshed without reconnecting.
+
+Requests use `https://graph.microsoft.com/v1.0/` as the base URL. For a client with the handle `outlook`, fetch the connected account's calendars with `craft.consume.fetchData('outlook', 'GET', 'me/calendars')`.
 
 
 ## Myob
