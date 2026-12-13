@@ -1,5 +1,5 @@
 # Cache
-By default, data fetched from providers is cached for performance for 1 hour. You can control this via the `enableCache` and `cacheDuration` plugin settings.
+By default, data fetched from providers with a `GET` request is cached for performance for 1 hour. You can control this via the `enableCache` and `cacheDuration` plugin settings. Requests using any other method, such as `POST`, are never cached and go to the provider every time.
 
 You may wish to disable Consume's automatic caching to use your own `{% cache %}` Twig tag to control caching at the template level.
 
