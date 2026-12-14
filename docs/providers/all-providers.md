@@ -1092,10 +1092,19 @@ Follow the below steps to connect to the TikTok API.
 Follow the below steps to connect to the Trello API.
 
 ### Connect to the Trello API
-1. Go to the <a href="https://trello.com/app-key" target="_blank">Trello API Key</a> page.
-1. Under the **Developer API Keys** heading, copy the **Key** value into the **Client ID** field in Consume.
-1. Under the **Allowed Origins** heading, enter the value from the **Redirect URI** field in Consume into the text field under **New Allowed Origin** and hit **Submit**.
-1. Under the **OAuth** heading, copy the **Secret** value into the **Client Secret** field in Consume.
+1. Go to <a href="https://trello.com/apps/admin" target="_blank">Trello's app admin</a> and login to your account. Trello may ask you to accept its developer agreement the first time.
+1. Click the **New** button.
+1. Select the option for an app that doesn't use Power-Up capabilities, as Trello limits Power-Ups to a single workspace.
+1. Fill in the rest of your app details and click the **Create** button.
+1. Click the **OAuth 2.0** tab and set the security type to confidential.
+1. Under **Callback URLs**, enter the value from the **Redirect URI** field in Consume and click **Add**.
+1. Under **Scopes**, select `read:member:trello`, along with any others your requests need, such as `read:board:trello` to read boards, lists and cards, or `write:board:trello` to create and update them.
+1. Click the **Save** button.
+1. Copy the **Client ID** from Trello and paste in the **Client ID** field in Consume.
+1. Copy the **Client Secret** from Trello and paste in the **Client Secret** field in Consume.
+1. Add those other scopes to the **Scopes** field in Consume. `read:member:trello` is always included, so you can leave it out.
+
+Trello ends a connection that hasn't been used for 90 days, and you'll need to connect again if that happens.
 
 
 ## Trustpilot
