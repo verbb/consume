@@ -4,7 +4,7 @@
 
 ### Changed
 - Updating now adds Auth’s new index to its token table, so finding a connected account’s token stays fast on sites with many stored tokens.
-- Update the minimum Auth requirement to `2.1.1`.
+- Update the minimum Auth requirement to `2.2.0`.
 
 ### Fixed
 - Fixed the Trello client being unable to connect. It now uses Trello’s OAuth 2 (through Auth), so create a new Trello app with an OAuth 2.0 client, replace the client ID and secret, and connect again, as described in the [Trello docs](https://verbb.io/craft-plugins/consume/docs/v2/providers/all-providers#trello).
