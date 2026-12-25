@@ -34,7 +34,7 @@ class ClientsController extends Controller
     {
         $clients = Consume::$plugin->getClients()->getAllClients();
 
-        return $this->renderTemplate('consume/clients', [
+        return $this->renderTemplate('consume/clients/_index', [
             'clients' => $clients,
         ]);
     }
