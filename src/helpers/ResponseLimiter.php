@@ -81,8 +81,13 @@ class ResponseLimiter
                 self::_assertCompatibleOptions($options);
 
                 $onHeaders = $options['on_headers'] ?? null;
-                $options['on_headers'] = static function(ResponseInterface $response) use ($maximumBytes, $onHeaders): void {
-                    self::_assertResponseSize($response, $maximumBytes);
+                $isHead = strtoupper($request->getMethod()) === 'HEAD';
+
+                $options['on_headers'] = static function(ResponseInterface $response) use ($maximumBytes, $onHeaders, $isHead): void {
+                    // The response to a `HEAD` request, or a "not modified" one, gives the size of a body that isn't sent
+                    if (!$isHead && $response->getStatusCode() !== 304) {
+                        self::_assertContentLength($response, $maximumBytes);
+                    }
 
                     if ($onHeaders !== null) {
                         $onHeaders($response);
@@ -129,6 +134,18 @@ class ResponseLimiter
 
     private static function _assertResponseSize(ResponseInterface $response, int $maximumBytes): void
     {
+        $bodySize = $response->getBody()->getSize();
+
+        // The header only matters when the body's real size isn't known
+        if ($bodySize === null) {
+            self::_assertContentLength($response, $maximumBytes);
+        } elseif ($bodySize > $maximumBytes) {
+            throw new ResponseTooLargeException(sprintf('Response exceeded the %d-byte limit.', $maximumBytes));
+        }
+    }
+
+    private static function _assertContentLength(ResponseInterface $response, int $maximumBytes): void
+    {
         foreach ($response->getHeader('Content-Length') as $headerValue) {
             foreach (explode(',', $headerValue) as $length) {
                 $length = trim($length);
@@ -137,12 +154,6 @@ class ResponseLimiter
                     throw new ResponseTooLargeException(sprintf('Response exceeded the %d-byte limit.', $maximumBytes));
                 }
             }
-        }
-
-        $bodySize = $response->getBody()->getSize();
-
-        if ($bodySize !== null && $bodySize > $maximumBytes) {
-            throw new ResponseTooLargeException(sprintf('Response exceeded the %d-byte limit.', $maximumBytes));
         }
     }
 

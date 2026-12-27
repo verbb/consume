@@ -57,6 +57,7 @@
 - Fixed error responses being cached when `http_errors` is `false`.
 - Fixed requests no longer being cached in long-running processes after a client is saved or caches are cleared.
 - Fixed the `sink` option throwing an error or writing nothing when caching is enabled.
+- Fixed `HEAD` requests being rejected for files over the **Maximum Response Size**.
 - Fixed an error on the settings page when `cacheDuration` was set to a `DateInterval` object.
 - Fixed missing warnings for client fields set in `config/consume.php`.
 
