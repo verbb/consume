@@ -67,7 +67,7 @@ Event::on(Clients::class, Clients::EVENT_BEFORE_DELETE_CLIENT, function(ClientEv
 ```
 
 ### The `afterDeleteClient` Event
-The event that is triggered after a client is deleted.
+The event that is triggered after a client is deleted. Its stored token has been deleted by then as well, so use `beforeDeleteClient` if you need it.
 
 ```php
 use verbb\consume\events\ClientEvent;

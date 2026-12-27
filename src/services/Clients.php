@@ -416,7 +416,18 @@ class Clients extends Component
             ]));
         }
 
-        Db::delete('{{%consume_clients}}', ['id' => $client->id]);
+        $transaction = Craft::$app->getDb()->beginTransaction();
+
+        try {
+            Db::delete('{{%consume_clients}}', ['id' => $client->id]);
+            Auth::getInstance()->getTokens()->deleteTokenByOwnerReference('consume', (string)$client->id);
+
+            $transaction->commit();
+        } catch (Throwable $e) {
+            $transaction->rollBack();
+
+            throw $e;
+        }
 
         // Stop deleted clients from remaining available through memoized or response caches.
         $this->_clients = null;
