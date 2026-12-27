@@ -135,7 +135,14 @@
         {% endif %}
     </div>
 
-    {% if client.isConnected %}
+    {% if client.hasErrors() %}
+        {# After a refused save, the handle on the page might belong to another client #}
+        <div class="field lightswitch-field consume-connect">
+            <div class="heading">
+                <span class="warning with-icon">{{ 'Save this client to connect.' | t('consume') }}</span>
+            </div>
+        </div>
+    {% elseif client.isConnected %}
         <div class="field lightswitch-field consume-connect">
             <div class="heading">
                 <span class="status on"></span>{{ 'Connected' | t('consume') }}
@@ -151,9 +158,11 @@
                 <span class="status disabled"></span><span class="light">{{ 'Not Connected' | t('consume') }}</span>
             </div>
 
-            <div class="input ltr">
-                <a class="btn small formsubmit" data-action="consume/auth/connect" data-param="client" data-value="{{ client.handle }}" data-redirect="{{ '{cpEditUrl}' | hash }}">{{ 'Connect' | t('consume') }}</a>
-            </div>
+            {% if client.id %}
+                <div class="input ltr">
+                    <a class="btn small formsubmit" data-action="consume/auth/connect" data-param="client" data-value="{{ client.handle }}" data-redirect="{{ '{cpEditUrl}' | hash }}">{{ 'Connect' | t('consume') }}</a>
+                </div>
+            {% endif %}
         </div>
     {% endif %}
 </div>
@@ -188,14 +197,22 @@
 // Add event listeners to all form inputs, to detect a change. Show a message to save when changed.
 $(document).ready(function() {
     var html = '<div class="heading"><span class="warning with-icon">{{ 'Save this client to connect.' | t('consume') }}</span></div>';
-    
-    $('#main-form').find('input, select, textarea').on('input', function() {
+
+    var showMessage = function() {
         $('.consume-connect').html(html);
+    };
+
+    // Listen on the form, so that fields in new table rows are included.
+    $('#main-form').on('input change', 'input, select, textarea, .lightswitch', showMessage);
+
+    // Removing or reordering table rows doesn't trigger an event.
+    $('#main-form table.editable > tbody').each(function() {
+        new MutationObserver(showMessage).observe(this, { childList: true });
     });
 
-    $('#main-form').find('.lightswitch').on('change', function() {
-        $('.consume-connect').html(html);
-    });
+    {% if client.id and client.hasErrors() %}
+        showMessage();
+    {% endif %}
 });
 
 {% if client is not defined or not client.handle %}

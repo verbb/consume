@@ -38,6 +38,8 @@
 - Fixed PayPal and Docusign clients failing when the **Use Sandbox** environment variable isn’t set.
 - Fixed some clients being unable to connect while the system is offline.
 - Fixed being sent to the login page after connecting a client when `sameSiteCookieValue` is `Strict`, except on sites that use `headlessMode` or an empty `cpTrigger`.
+- Fixed the **Connect** button staying available after changing a client’s scopes without saving.
+- Fixed Connect and Disconnect being able to change another client after saving with a handle that’s already taken.
 - Fixed OAuth clients being disconnected when they were saved with no change to their connection settings.
 - Fixed `enabled` in a client’s `config/consume.php` settings being ignored when fetching data.
 - Fixed query params in an endpoint being dropped, and `query` strings failing, for Credentials clients with their own **Query String** values.
