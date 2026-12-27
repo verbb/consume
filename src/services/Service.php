@@ -25,6 +25,7 @@ use Exception;
 use Throwable;
 
 use GuzzleHttp\Exception\RequestException;
+use GuzzleHttp\Psr7\Response;
 use Psr\Http\Message\ResponseInterface;
 use Symfony\Component\Serializer\Encoder\CsvEncoder;
 use Symfony\Component\Serializer\Encoder\XmlEncoder;
@@ -37,7 +38,8 @@ class Service extends Component
 
     public const EVENT_BEFORE_FETCH_DATA = 'beforeFetchData';
 
-    private const CACHE_KEY_VERSION = 3;
+    private const CACHE_KEY_VERSION = 4;
+    private const CACHED_RESPONSE_KEY = '__consumeResponse';
 
     /**
      * Request options that only affect Consume behaviour, not the underlying HTTP request or cached payload.
@@ -51,6 +53,7 @@ class Service extends Component
     // =========================================================================
 
     private bool $_lastFetchFailed = false;
+    private ?int $_lastStatusCode = null;
 
 
     // Public Methods
@@ -73,7 +76,7 @@ class Service extends Component
 
         // Use any request changes made by event handlers
         $clientOpts = $event->clientOpts;
-        $method = $event->method;
+        $method = strtoupper($event->method);
         $uri = $event->uri;
         $options = $event->options;
 
@@ -93,7 +96,8 @@ class Service extends Component
         }
 
         // Only interact with Craft cache for GET; POST/PUT/DELETE are never cached here.
-        if ($method !== 'GET' || !$pluginCacheEnabled) {
+        // A `sink` has to be written by a real request, so a cached response would leave it empty.
+        if ($method !== 'GET' || !$pluginCacheEnabled || isset($options['sink']) || (is_array($clientOpts) && isset($clientOpts['sink']))) {
             return $this->fetchRawData($clientOpts, $method, $uri, $options);
         }
 
@@ -115,7 +119,9 @@ class Service extends Component
         ]);
 
         // Snapshot the tag state before fetching so an in-flight request cannot repopulate
-        // a client cache after that client has been invalidated.
+        // a client cache after that client has been invalidated. Yii keeps the first snapshot for the rest of
+        // the process, so clear it, or a queue worker would never cache again after an invalidation.
+        TagDependency::resetReusableData();
         $dependency->evaluateDependency($cache);
 
         if ($readFromCache) {
@@ -124,23 +130,24 @@ class Service extends Component
             $cacheData = $cache->getOrSet($cacheKey, function() use ($clientOpts, $method, $uri, $options, &$fetchedData) {
                 $fetchedData = $this->fetchRawData($clientOpts, $method, $uri, $options);
 
-                if ($fetchedData && !$this->_lastFetchFailed) {
-                    return $fetchedData;
+                if ($this->_canCache($fetchedData)) {
+                    return $this->_prepareForCache($fetchedData);
                 }
 
                 // Returning `false` ensures that the result is not cached, and evaluated next time
                 return false;
             }, $seconds, $dependency);
 
-            if ($cacheData) {
-                return $cacheData;
+            // An empty response is still a response, so only `false` means there's nothing cached
+            if ($cacheData !== false) {
+                return $this->_restoreFromCache($cacheData);
             }
         } else {
             // Skip cache read (fresh fetch), but still warm the cache for other requests when the plugin has caching on.
             $data = $this->fetchRawData($clientOpts, $method, $uri, $options);
 
-            if ($data && !$this->_lastFetchFailed) {
-                $cache->set($cacheKey, $data, $seconds, $dependency);
+            if ($this->_canCache($data)) {
+                $cache->set($cacheKey, $this->_prepareForCache($data), $seconds, $dependency);
             }
 
             return $data;
@@ -152,6 +159,7 @@ class Service extends Component
     public function fetchRawData(array|string $clientOpts, string $method = '', string $uri = '', array $options = []): mixed
     {
         $this->_lastFetchFailed = false;
+        $this->_lastStatusCode = null;
 
         try {
             // Check if we're dealing with a predefined client, either the handle of the client, or an object
@@ -206,6 +214,15 @@ class Service extends Component
                 // Make an authenticated request, either OAuth-based, or Guzzle
                 $response = $client->request($method, $uri, $options);
 
+                // Some client types return parsed data, which has no status of its own
+                $this->_lastStatusCode = match (true) {
+                    $response instanceof ResponseInterface => $response->getStatusCode(),
+                    $client instanceof OAuthClient => $client->getLastStatusCode(),
+                    default => null,
+                };
+
+                $this->_lastFetchFailed = $this->_isErrorResponse($response) || $this->_lastStatusCode >= 400;
+
                 return $this->_parseResponse($format, $response);
             }
 
@@ -215,6 +232,8 @@ class Service extends Component
             );
 
             $response = $client->request($method, $uri, $options);
+            $this->_lastStatusCode = $response->getStatusCode();
+            $this->_lastFetchFailed = $this->_isErrorResponse($response);
 
             return $this->_parseResponse($format, $response);
         } catch (Throwable $e) {
@@ -238,6 +257,22 @@ class Service extends Component
     // Private Methods
     // =========================================================================
 
+    private function _canCache(mixed $data): bool
+    {
+        if ($data === null || $this->_lastFetchFailed) {
+            return false;
+        }
+
+        // An API can answer with nothing and a 202 while it's still preparing the data
+        return $data || $this->_lastStatusCode !== 202;
+    }
+
+    private function _isErrorResponse(mixed $response): bool
+    {
+        // Only possible when Guzzle's `http_errors` option is off, as an exception is thrown otherwise
+        return $response instanceof ResponseInterface && $response->getStatusCode() >= 400;
+    }
+
     private function _getCacheKey(array|string $clientOpts, string $method, string $uri, array $options, int $seconds, int $maximumBytes): string
     {
         return md5(Json::encode([
@@ -249,6 +284,34 @@ class Service extends Component
             $seconds,
             $maximumBytes,
         ]));
+    }
+
+    /**
+     * The body of a `raw` response is a stream, which can't be serialized, so cache its contents instead.
+     */
+    private function _prepareForCache(mixed $data): mixed
+    {
+        if (!$data instanceof ResponseInterface) {
+            return $data;
+        }
+
+        $body = $data->getBody();
+        $contents = (string)$body;
+
+        if ($body->isSeekable()) {
+            $body->rewind();
+        }
+
+        return [self::CACHED_RESPONSE_KEY => [$data->getStatusCode(), $data->getHeaders(), $contents, $data->getProtocolVersion(), $data->getReasonPhrase()]];
+    }
+
+    private function _restoreFromCache(mixed $data): mixed
+    {
+        if (is_array($data) && isset($data[self::CACHED_RESPONSE_KEY])) {
+            return new Response(...$data[self::CACHED_RESPONSE_KEY]);
+        }
+
+        return $data;
     }
 
     private function _normalizeClientOptsForCacheKey(array|string $clientOpts): array

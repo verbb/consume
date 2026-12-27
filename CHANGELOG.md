@@ -7,6 +7,8 @@
 - Added a message when a **Query String** or **Headers** name is used twice on a Credentials client. Only the last one used to be saved.
 
 ### Changed
+- Empty results from GET requests are now cached, like any other result.
+- `fetchData()` now treats `get` the same as `GET`, so the result is cached.
 - A blank **Cache Duration** now uses the default of one hour. It used to keep data for as long as the cache allowed, which `0` still does.
 - Deleting an OAuth client now deletes its stored token as well.
 - Settings in `config/consume.php` that a client’s provider doesn’t have are now ignored, with a warning in the log. They used to cause an error, such as after changing a client’s provider.
@@ -42,6 +44,10 @@
 - Fixed a value of `0` in a Credentials client’s **Query String** or **Headers** being lost when the client is saved again.
 - Fixed environment variables set to `true` or `false` being sent as `1`, `0` or an empty header.
 - Fixed a trailing slash being removed from a Credentials client’s **URL**.
+- Fixed an error when reading a cached response fetched with `format: 'raw'`.
+- Fixed error responses being cached when `http_errors` is `false`.
+- Fixed requests no longer being cached in long-running processes after a client is saved or caches are cleared.
+- Fixed the `sink` option throwing an error or writing nothing when caching is enabled.
 - Fixed an error on the settings page when `cacheDuration` was set to a `DateInterval` object.
 - Fixed missing warnings for client fields set in `config/consume.php`.
 

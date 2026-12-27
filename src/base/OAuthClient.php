@@ -19,6 +19,9 @@ use League\OAuth1\Client\Server\Server as OAuth1Provider;
 use League\OAuth2\Client\Provider\AbstractProvider as OAuth2Provider;
 
 use GuzzleHttp\Client as GuzzleClient;
+use GuzzleHttp\Middleware;
+
+use Psr\Http\Message\ResponseInterface;
 
 abstract class OAuthClient extends Client implements OAuthProviderInterface
 {
@@ -38,6 +41,8 @@ abstract class OAuthClient extends Client implements OAuthProviderInterface
     public static string $typeLabel = 'OAuth';
     public array $scopes = [];
     public string $scopeSeparator = ' ';
+
+    private ?int $_lastStatusCode = null;
 
 
     // Traits
@@ -100,10 +105,26 @@ abstract class OAuthClient extends Client implements OAuthProviderInterface
 
     public function getClient(): GuzzleClient
     {
-        return ResponseLimiter::withClient(
+        $client = ResponseLimiter::withClient(
             $this->_getClient(),
             Consume::$plugin->getSettings()->maxResponseBytes,
         );
+
+        // Requests only return the parsed body, so keep the status to tell when that's an error
+        $config = $client->getConfig();
+        $config['handler']->remove('consume-status');
+        $config['handler']->push(Middleware::mapResponse(function(ResponseInterface $response) {
+            $this->_lastStatusCode = $response->getStatusCode();
+
+            return $response;
+        }), 'consume-status');
+
+        return new GuzzleClient($config);
+    }
+
+    public function getLastStatusCode(): ?int
+    {
+        return $this->_lastStatusCode;
     }
 
     public function settingsAttributes(): array
