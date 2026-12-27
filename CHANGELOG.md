@@ -7,6 +7,8 @@
 
 ### Fixed
 - Fixed a high-severity cross-site scripting vulnerability.
+- Fixed Generic OAuth clients being unable to connect with the Authorization Code grant. If you have a custom client type that extends the Generic one and calls `getAuthorizationUrl()` to read the setting, use `App::parseEnv($this->authorizationUrl)` instead.
+- Fixed Generic OAuth clients being unable to connect with the Password grant.
 
 ## 2.0.27 - 2026-12-19
 

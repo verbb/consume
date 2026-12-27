@@ -4,8 +4,14 @@ namespace verbb\consume\clients\oauth;
 use verbb\consume\base\OAuthClient;
 
 use craft\helpers\App;
+use craft\helpers\UrlHelper;
+
+use yii\base\InvalidConfigException;
 
 use verbb\auth\providers\Generic as GenericProvider;
+
+use League\OAuth1\Client\Credentials\TokenCredentials as OAuth1Token;
+use League\OAuth2\Client\Token\AccessToken as OAuth2Token;
 
 class Generic extends OAuthClient
 {
@@ -40,7 +46,14 @@ class Generic extends OAuthClient
 
     public function getAuthorizationUrl(): ?string
     {
-        return App::parseEnv($this->authorizationUrl);
+        $authUrl = parent::getAuthorizationUrl();
+
+        // Anything else, such as only a query string, would redirect to this site. The other grants don't use it.
+        if ($this->getGrant() === 'authorization_code' && !UrlHelper::isFullUrl((string)$authUrl)) {
+            throw new InvalidConfigException('The Authorization URL is blank or isn’t a full address.');
+        }
+
+        return $authUrl;
     }
 
     public function getTokenUrl(): ?string
@@ -53,12 +66,26 @@ class Generic extends OAuthClient
         return $this->grant;
     }
 
+    public function getAccessToken(): OAuth1Token|OAuth2Token|null
+    {
+        // There's no authorization code to exchange with this grant, just the account's own login
+        if ($this->getGrant() === 'password') {
+            return $this->getOAuthProvider()->getAccessToken('password', $this->getAccessTokenOptions(array_filter([
+                'username' => App::parseEnv($this->username),
+                'password' => App::parseEnv($this->password),
+                'scope' => implode($this->scopeSeparator, $this->scopes),
+            ])));
+        }
+
+        return parent::getAccessToken();
+    }
+
     public function getOAuthProviderConfig(): array
     {
         $this->normalizeScopes();
 
         $config = parent::getOAuthProviderConfig();
-        $config['urlAuthorize'] = $this->getAuthorizationUrl();
+        $config['urlAuthorize'] = App::parseEnv($this->authorizationUrl);
         $config['urlAccessToken'] = $this->getTokenUrl();
         $config['urlResourceOwnerDetails'] = $this->getUrl();
         $config['scopes'] = $this->scopes;
@@ -82,6 +109,12 @@ class Generic extends OAuthClient
         $rules[] = [
             ['url'], 'required', 'when' => function($model) {
                 return $model->enabled;
+            },
+        ];
+
+        $rules[] = [
+            ['username', 'password'], 'required', 'when' => function($model) {
+                return $model->enabled && $model->getGrant() === 'password';
             },
         ];
 
