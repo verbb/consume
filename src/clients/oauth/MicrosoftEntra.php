@@ -48,17 +48,4 @@ class MicrosoftEntra extends OAuthClient
 
         return $config;
     }
-
-    public function getAuthorizationUrlOptions(): array
-    {
-        $options = parent::getAuthorizationUrlOptions();
-
-        // Microsoft rejects an empty scope, so use the provider's `User.Read` default until scopes are added.
-        if (!$this->scopes) {
-            unset($options['scope']);
-        }
-
-        return $options;
-    }
-
 }

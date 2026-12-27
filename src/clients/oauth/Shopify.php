@@ -23,6 +23,7 @@ class Shopify extends OAuthClient
     // =========================================================================
 
     public static string $providerHandle = 'shopify';
+    public string $scopeSeparator = ',';
     public ?string $subdomain = null;
 
 

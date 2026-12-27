@@ -21,5 +21,6 @@ class Slack extends OAuthClient
     // =========================================================================
 
     public static string $providerHandle = 'slack';
+    public string $scopeSeparator = ',';
 
 }

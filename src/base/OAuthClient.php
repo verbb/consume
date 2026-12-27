@@ -86,7 +86,8 @@ abstract class OAuthClient extends Client implements OAuthProviderInterface
         $attributes[] = 'clientSecret';
         $attributes[] = 'scopes';
 
-        return $attributes;
+        // Some providers have their own default for this, which isn't a setting to save
+        return array_values(array_diff($attributes, ['scopeSeparator']));
     }
 
     public function getSettingsHtml(): ?string
@@ -117,6 +118,11 @@ abstract class OAuthClient extends Client implements OAuthProviderInterface
     public function getAuthorizationUrlOptions(): array
     {
         $this->normalizeScopes();
+
+        // Leave the option out so that the provider's default scopes are used, as an empty value would replace them
+        if (!$this->scopes) {
+            return [];
+        }
 
         // Create custom scopes with the provided scope separator, and still pass in as an array so that
         // they're merged with the default provider scopes as well.

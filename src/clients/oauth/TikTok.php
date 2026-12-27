@@ -21,5 +21,6 @@ class TikTok extends OAuthClient
     // =========================================================================
 
     public static string $providerHandle = 'tikTok';
+    public string $scopeSeparator = ',';
 
 }
