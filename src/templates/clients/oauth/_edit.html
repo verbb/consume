@@ -18,7 +18,7 @@
 <div class="btngroup">
     <input type="submit" class="btn submit" value="{{ 'Save' | t('app') }}">
 
-    <div class="btn submit menubtn"></div>
+    <button type="button" class="btn submit menubtn" aria-label="{{ 'More actions' | t('app') }}"></button>
     <div class="menu">
         <ul>
             <li>
@@ -29,10 +29,12 @@
             </li>
         </ul>
 
-        <hr>
-        <ul>
-            <li><a class="formsubmit error" data-action="consume/clients/delete" data-confirm="{{ 'Are you sure you want to delete this client?' | t('consume') }}" data-redirect="{{ 'consume/clients#' | hash }}">{{ 'Delete' | t('app') }}</a></li>
-        </ul>
+        {% if client.id %}
+            <hr>
+            <ul>
+                <li><a class="formsubmit error" data-action="consume/clients/delete" data-confirm="{{ 'Are you sure you want to delete this client?' | t('consume') }}" data-redirect="{{ 'consume/clients#' | hash }}">{{ 'Delete' | t('app') }}</a></li>
+            </ul>
+        {% endif %}
     </div>
 </div>
 

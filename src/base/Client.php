@@ -148,6 +148,7 @@ abstract class Client extends SavableComponent implements ClientInterface
         $rules = parent::defineRules();
 
         $rules[] = [['name', 'handle'], 'required'];
+        $rules[] = [['name', 'handle'], 'string', 'max' => 255];
         $rules[] = [['id'], 'number', 'integerOnly' => true];
 
         $rules[] = [
@@ -164,6 +165,7 @@ abstract class Client extends SavableComponent implements ClientInterface
                 'dateUpdated',
                 'edit',
                 'id',
+                'new',
                 'title',
                 'uid',
             ],

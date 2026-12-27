@@ -62,6 +62,11 @@
 - Fixed `HEAD` requests being rejected for files over the **Maximum Response Size**.
 - Fixed an error on the Clients page when a client’s type no longer exists.
 - Fixed an error on the settings page when `cacheDuration` was set to a `DateInterval` object.
+- Fixed a database error when saving a client with a name or handle over 255 characters.
+- Fixed being able to save a client with the handle `new`, which couldn’t be opened again.
+- Fixed the new client form showing a **Delete** option that couldn’t work.
+- Fixed a client’s dates being shown as the current time after a validation error.
+- Fixed the menu beside **Save** on client edit pages not being usable with a keyboard.
 - Fixed missing warnings for client fields set in `config/consume.php`.
 
 ## 2.0.27 - 2026-12-19

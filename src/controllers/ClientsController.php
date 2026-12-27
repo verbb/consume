@@ -56,6 +56,7 @@ class ClientsController extends Controller
         $clientsService = Consume::$plugin->getClients();
         $clientId = $this->request->getParam('id') ?: null;
         $type = $this->request->getParam('type');
+        $oldClient = null;
 
         if ($clientId) {
             $oldClient = $clientsService->getClientById($clientId);
@@ -72,6 +73,8 @@ class ClientsController extends Controller
             'handle' => $this->request->getParam('handle'),
             'enabled' => (bool)$this->request->getParam('enabled'),
             'settings' => $this->request->getParam("types.$type"),
+            'dateCreated' => $oldClient?->dateCreated,
+            'dateUpdated' => $oldClient?->dateUpdated,
         ]);
 
         if (!$clientsService->saveClient($client)) {
