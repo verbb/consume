@@ -40,6 +40,7 @@
 - Fixed `enabled` in a client’s `config/consume.php` settings being ignored when fetching data.
 - Fixed query params in an endpoint being dropped, and `query` strings failing, for Credentials clients with their own **Query String** values.
 - Fixed options passed with an OAuth client’s handle, such as `headers` and `query`, being ignored.
+- Fixed text captured with `{% set %}` being left out of a request’s query string or form data.
 - Fixed Salesforce and Square requests failing when given a relative endpoint.
 - Fixed OAuth token and account requests ignoring the `httpProxy` setting and `config/guzzle.php`.
 - Fixed Credentials clients failing when **HTTP Authentication** has a username but no password, or sending them swapped when `httpAuth` lists the password first.
@@ -47,6 +48,7 @@
 - Fixed a value of `0` in a Credentials client’s **Query String** or **Headers** being lost when the client is saved again.
 - Fixed environment variables set to `true` or `false` being sent as `1`, `0` or an empty header.
 - Fixed a trailing slash being removed from a Credentials client’s **URL**.
+- Fixed endpoints with a colon in the first part, such as `places:searchText`, not being fetched.
 - Fixed XML attributes such as long IDs, versions and prices being changed when they look like numbers.
 - Fixed OAuth clients returning `null` when a response is a number or boolean.
 - Fixed `includeErrorResponse` throwing an error when the response isn’t in the expected format.

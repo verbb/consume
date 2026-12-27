@@ -25,6 +25,8 @@ use DateTimeZone;
 use Exception;
 use Throwable;
 
+use Twig\Markup;
+
 use GuzzleHttp\Exception\RequestException;
 use GuzzleHttp\Psr7\Response;
 use League\OAuth2\Client\Provider\Exception\IdentityProviderException;
@@ -82,6 +84,8 @@ class Service extends Component
         $method = strtoupper($event->method);
         $uri = $event->uri;
         $options = $event->options;
+
+        [$clientOpts, $options] = $this->_convertCapturedText([$clientOpts, $options]);
 
         $settings = Consume::$plugin->getSettings();
 
@@ -171,6 +175,8 @@ class Service extends Component
                 $clientOpts = ['handle' => $clientOpts];
             }
 
+            [$clientOpts, $options] = $this->_convertCapturedText([$clientOpts, $options]);
+
             // Detect what format we're needing to parse
             $format = ArrayHelper::remove($clientOpts, 'format', 'json');
             $handle = ArrayHelper::remove($clientOpts, 'handle');
@@ -181,6 +187,11 @@ class Service extends Component
             // Otherwise, we're probably passing in Guzzle settings for an in-template call
             // Normalise the Base URI and URI
             $uri = ltrim($uri, '/');
+
+            // A colon in the first part of a path, such as `places:search`, would be read as a URL's scheme
+            if (preg_match('~^[^/?#]*:(?!//)~', $uri)) {
+                $uri = './' . $uri;
+            }
 
             // Normalize the Base URI if we provide a URI. Sometimes, we may provide the "Base URI" as
             // the full URL for the request which can throw an error if we add a trailing slash.
@@ -280,6 +291,16 @@ class Service extends Component
 
     // Private Methods
     // =========================================================================
+
+    private function _convertCapturedText(array $values): array
+    {
+        // Text captured with `{% set %}` is an object, which would be left out of a query string or form data
+        array_walk_recursive($values, function(&$value) {
+            $value = $value instanceof Markup ? (string)$value : $value;
+        });
+
+        return $values;
+    }
 
     private function _canCache(mixed $data): bool
     {
