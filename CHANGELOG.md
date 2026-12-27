@@ -11,6 +11,8 @@
 - `fetchData()` now treats `get` the same as `GET`, so the result is cached.
 - A blank **Cache Duration** now uses the default of one hour. It used to keep data for as long as the cache allowed, which `0` still does.
 - Deleting an OAuth client now deletes its stored token as well.
+- `xml` and `csv` formats are now converted to an array for OAuth clients, as they are for Credentials clients. If your template converts the text itself, remove that step. ([#25](https://github.com/verbb/consume/issues/25))
+- CSV columns with a full stop in their heading now keep that heading, instead of being split into nested values.
 - Settings in `config/consume.php` that a client’s provider doesn’t have are now ignored, with a warning in the log. They used to cause an error, such as after changing a client’s provider.
 - Updated Plugin Kit to 2.6.1 and the frontend build toolchain to Vite 8.3.8.
 
@@ -44,6 +46,8 @@
 - Fixed a value of `0` in a Credentials client’s **Query String** or **Headers** being lost when the client is saved again.
 - Fixed environment variables set to `true` or `false` being sent as `1`, `0` or an empty header.
 - Fixed a trailing slash being removed from a Credentials client’s **URL**.
+- Fixed XML attributes such as long IDs, versions and prices being changed when they look like numbers.
+- Fixed OAuth clients returning `null` when a response is a number or boolean.
 - Fixed an error when reading a cached response fetched with `format: 'raw'`.
 - Fixed error responses being cached when `http_errors` is `false`.
 - Fixed requests no longer being cached in long-running processes after a client is saved or caches are cleared.

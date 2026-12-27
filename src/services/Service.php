@@ -332,14 +332,18 @@ class Service extends Component
 
     private function _parseResponse(string $format, mixed $response): mixed
     {
-        // Check if already an array, just return that (for OAuth clients that have their own parsing logic)
-        if (is_array($response)) {
+        // Check if already parsed, just return that (for OAuth clients that have their own parsing logic)
+        if (!is_string($response) && !$response instanceof ResponseInterface) {
             return $response;
         }
 
-        // OAuth clients return already-parsed string content for non-JSON responses (e.g. images)
+        // OAuth clients return the body as a string for non-JSON responses (e.g. images)
         if (is_string($response)) {
-            return $response;
+            if ($format !== 'xml' && $format !== 'csv') {
+                return $response;
+            }
+
+            $response = new Response(body: $response);
         }
 
         if ($response instanceof ResponseInterface) {
@@ -357,14 +361,36 @@ class Service extends Component
         }
 
         if ($format === 'xml') {
-            return (new XmlEncoder())->decode($body, 'xml');
+            // Casting attributes rounds long IDs and drops zeros from versions and prices, so `_castXmlAttributes()` does it safely
+            return $this->_castXmlAttributes((new XmlEncoder())->decode($body, 'xml', [XmlEncoder::TYPE_CAST_ATTRIBUTES => false]));
         }
 
         if ($format === 'csv') {
-            return (new CsvEncoder())->decode($body, 'csv');
+            // Headings are used as they are, so use a separator that won't appear in one. The default is a full stop.
+            return (new CsvEncoder())->decode($body, 'csv', [CsvEncoder::KEY_SEPARATOR_KEY => "\x1F"]);
         }
 
         return $body;
+    }
+
+    /**
+     * Casts numeric attributes to numbers, but only when the number is written exactly the same way.
+     */
+    private function _castXmlAttributes(mixed $data): mixed
+    {
+        if (!is_array($data)) {
+            return $data;
+        }
+
+        foreach ($data as $key => $value) {
+            if (is_array($value)) {
+                $data[$key] = $this->_castXmlAttributes($value);
+            } elseif (is_string($value) && str_starts_with((string)$key, '@') && is_numeric($value) && (string)($value + 0) === $value) {
+                $data[$key] = $value + 0;
+            }
+        }
+
+        return $data;
     }
 
 }
