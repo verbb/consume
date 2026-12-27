@@ -26,6 +26,7 @@ use yii\base\InvalidConfigException;
 use yii\caching\TagDependency;
 
 use Exception;
+use ReflectionProperty;
 use Throwable;
 
 use verbb\auth\Auth;
@@ -47,6 +48,7 @@ class Clients extends Component
 
     private ?MemoizableArray $_clients = null;
     private ?array $_overrides = null;
+    private array $_ignoredOverrides = [];
 
 
     // Public Methods
@@ -165,7 +167,7 @@ class Clients extends Component
 
         // Allow config settings to override client settings
         if ($handle && $settings) {
-            $configOverrides = $this->getClientOverrides($handle);
+            $configOverrides = $this->_overridesForType($handle, $this->getClientOverrides($handle), $config['type'] ?? null);
 
             if ($configOverrides) {
                 if (is_string($settings)) {
@@ -235,13 +237,11 @@ class Clients extends Component
     public function getClientByHandle(string $handle, bool $enabledOnly = false, bool $connectedOnly = false): ?ClientInterface
     {
         if ($enabledOnly) {
-            $client = $this->getClientByParams([
-                'handle' => $handle,
-                'enabled' => true,
-            ]);
+            $client = $this->getClientByParams(['handle' => $handle]);
 
-            // Preserve the case-sensitive handle matching used by the memoized collection.
-            if ($client && $client->handle !== $handle) {
+            // Preserve the case-sensitive handle matching used by the memoized collection. Check `enabled` on the
+            // client rather than in the query, as it can be overridden in the config file.
+            if ($client && ($client->handle !== $handle || !$client->enabled)) {
                 return null;
             }
         } else {
@@ -446,6 +446,48 @@ class Clients extends Component
 
     // Private Methods
     // =========================================================================
+
+    private function _overridesForType(string $handle, array $overrides, ?string $type): array
+    {
+        if (!$overrides) {
+            return [];
+        }
+
+        try {
+            $client = ComponentHelper::createComponent((string)$type, ClientInterface::class);
+        } catch (MissingComponentException|InvalidConfigException) {
+            // `createClient()` fails in the same way, and returns a `MissingClient`
+            return $overrides;
+        }
+
+        // Overrides are matched by handle, so they can be for the provider the client used to have.
+        // Setting a property that doesn't exist throws an error.
+        $ignored = array_filter(array_keys($overrides), fn($name) => !$this->_canOverride($client, (string)$name));
+
+        // Clients can be created several times in a request
+        if ($ignored && !isset($this->_ignoredOverrides[$handle][$type])) {
+            $this->_ignoredOverrides[$handle][$type] = true;
+
+            Consume::warning('Ignored settings in `config/consume.php` that “{client}” doesn’t have: {settings}.', [
+                'client' => $handle,
+                'settings' => implode(', ', $ignored),
+            ]);
+        }
+
+        return array_diff_key($overrides, array_flip($ignored));
+    }
+
+    private function _canOverride(ClientInterface $client, string $name): bool
+    {
+        // `canSetProperty()` allows protected and static properties, such as `type`, but setting them throws an error
+        if (property_exists($client, $name) && !$client->canSetProperty($name, false)) {
+            $property = new ReflectionProperty($client, $name);
+
+            return $property->isPublic() && !$property->isStatic();
+        }
+
+        return $client->canSetProperty($name);
+    }
 
     private function _getComparableSettings(array $settings): array
     {

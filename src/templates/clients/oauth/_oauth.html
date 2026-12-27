@@ -61,7 +61,7 @@ To connect to {name}, follow our <a href="https://verbb.io/craft-plugins/consume
     },
     rows: scopes,
     addRowLabel: 'Add an option' | t('consume'),
-    warning: macros.configWarning('scopes', 'consume'),
+    warning: macros.configWarning("clients.#{client.handle}.scopes", 'consume'),
     errors: client.getErrors('scopes'),
     allowAdd: true,
     allowDelete: true,

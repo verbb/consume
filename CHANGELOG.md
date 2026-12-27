@@ -7,6 +7,7 @@
 
 ### Changed
 - Deleting an OAuth client now deletes its stored token as well.
+- Settings in `config/consume.php` that a client’s provider doesn’t have are now ignored, with a warning in the log. They used to cause an error, such as after changing a client’s provider.
 - Updated Plugin Kit to 2.6.1 and the frontend build toolchain to Vite 8.3.8.
 
 ### Fixed
@@ -27,9 +28,11 @@
 - Fixed some clients being unable to connect while the system is offline.
 - Fixed being sent to the login page after connecting a client when `sameSiteCookieValue` is `Strict`, except on sites that use `headlessMode` or an empty `cpTrigger`.
 - Fixed OAuth clients being disconnected when they were saved with no change to their connection settings.
+- Fixed `enabled` in a client’s `config/consume.php` settings being ignored when fetching data.
 - Fixed options passed with an OAuth client’s handle, such as `headers` and `query`, being ignored.
 - Fixed Salesforce and Square requests failing when given a relative endpoint.
 - Fixed OAuth token and account requests ignoring the `httpProxy` setting and `config/guzzle.php`.
+- Fixed missing warnings for client fields set in `config/consume.php`.
 
 ## 2.0.27 - 2026-12-19
 

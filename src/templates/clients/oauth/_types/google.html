@@ -9,6 +9,6 @@
     name: 'proxyRedirect',
     includeEnvVars: true,
     value: client.proxyRedirect ?? false,
-    warning: macros.configWarning('proxyRedirect', 'consume'),
+    warning: macros.configWarning("clients.#{client.handle}.proxyRedirect", 'consume'),
     errors: client.getErrors('proxyRedirect'),
 }) }}

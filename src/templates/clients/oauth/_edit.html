@@ -118,6 +118,7 @@
         label: 'Enabled' | t('consume'),
         name: 'enabled',
         on: client.enabled,
+        warning: macros.configWarning("clients.#{client.handle}.enabled", 'consume'),
     }) }}
 
     <div class="field lightswitch-field">

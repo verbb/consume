@@ -9,6 +9,6 @@
     name: 'useSandbox',
     includeEnvVars: true,
     value: client.useSandbox ?? false,
-    warning: macros.configWarning('useSandbox', 'consume'),
+    warning: macros.configWarning("clients.#{client.handle}.useSandbox", 'consume'),
     errors: client.getErrors('useSandbox'),
 }) }}

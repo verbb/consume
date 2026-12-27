@@ -65,7 +65,7 @@ By default, Consume builds its callback URI from the `consume/auth/callback` rou
 ```
 
 ### Clients
-Supply your client configurations as per the below. The `key` for each item should be the client `handle`. Do note that this only allows overriding existing clients and their settings, and you can't define clients purely in the configuration file.
+Supply your client configurations as per the below. The `key` for each item should be the client `handle`. Do note that this only allows overriding existing clients and their settings, and you can't define clients purely in the configuration file. Settings that a client's provider doesn't have are ignored, with a warning in the log.
 
 ```php
 return [
