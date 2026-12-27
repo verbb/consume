@@ -19,6 +19,7 @@
 - The Clients table can now be translated.
 - Improved the Auth0 **Account** instructions for tenants on `us.auth0.com`.
 - Updated the docs for connecting [Instagram](https://verbb.io/craft-plugins/consume/docs/v2/providers/all-providers#instagram), and for providers that need a full address or no longer support this kind of connection, such as Fitbit and Yelp.
+- Updated the minimum Auth requirement to `2.2.1`.
 - Updated Plugin Kit to 2.6.1 and the frontend build toolchain to Vite 8.3.8.
 
 ### Fixed
