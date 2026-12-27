@@ -31,13 +31,14 @@ class Docusign extends OAuthClient
 
     public function getUseSandbox(): string
     {
-        return App::parseBooleanEnv($this->useSandbox);
+        // This is `null` when the setting is an environment variable that doesn't exist
+        return (string)App::parseBooleanEnv($this->useSandbox);
     }
 
     public function getOAuthProviderConfig(): array
     {
         $config = parent::getOAuthProviderConfig();
-        $config['useSandbox'] = $this->getUseSandbox();
+        $config['sandbox'] = (bool)$this->getUseSandbox();
 
         return $config;
     }

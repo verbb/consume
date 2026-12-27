@@ -18,6 +18,8 @@
 - Fixed Azure clients being unable to connect when **Tenant** is blank.
 - Fixed Generic OAuth clients being unable to connect with the Password grant.
 - Fixed Shopify, Slack and TikTok clients joining multiple scopes with a space instead of a comma.
+- Fixed the Docusign **Use Sandbox** setting having no effect.
+- Fixed PayPal and Docusign clients failing when the **Use Sandbox** environment variable isn’t set.
 
 ## 2.0.27 - 2026-12-19
 
