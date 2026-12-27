@@ -16,6 +16,7 @@
 - `xml` and `csv` formats are now converted to an array for OAuth clients, as they are for Credentials clients. If your template converts the text itself, remove that step. ([#25](https://github.com/verbb/consume/issues/25))
 - CSV columns with a full stop in their heading now keep that heading, instead of being split into nested values.
 - Settings in `config/consume.php` that a client’s provider doesn’t have are now ignored, with a warning in the log. They used to cause an error, such as after changing a client’s provider.
+- The Clients table can now be translated.
 - Updated Plugin Kit to 2.6.1 and the frontend build toolchain to Vite 8.3.8.
 
 ### Fixed
@@ -59,6 +60,7 @@
 - Fixed requests no longer being cached in long-running processes after a client is saved or caches are cleared.
 - Fixed the `sink` option throwing an error or writing nothing when caching is enabled.
 - Fixed `HEAD` requests being rejected for files over the **Maximum Response Size**.
+- Fixed an error on the Clients page when a client’s type no longer exists.
 - Fixed an error on the settings page when `cacheDuration` was set to a `DateInterval` object.
 - Fixed missing warnings for client fields set in `config/consume.php`.
 

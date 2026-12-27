@@ -81,6 +81,9 @@
     }]) %}
 {% endfor %}
 
+{% do view.registerTranslations('app', ['Connected', 'Handle', 'Name', 'Provider', 'Status']) %}
+{% do view.registerTranslations('consume', ['Connected', 'Disabled', 'Disconnected', 'Enabled', 'No clients exist yet.', 'Type']) %}
+
 {% js %}
     var columns = [
         { name: '__slot:title', title: Craft.t('app', 'Name') },
