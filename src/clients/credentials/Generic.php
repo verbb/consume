@@ -3,6 +3,7 @@ namespace verbb\consume\clients\credentials;
 
 use verbb\consume\base\CredentialsClient;
 
+use Craft;
 use craft\helpers\App;
 
 use verbb\auth\helpers\UrlHelper as AuthUrlHelper;
@@ -18,9 +19,20 @@ class Generic extends CredentialsClient
     public array $headers = [];
     public array $httpAuth = [];
 
+    private array $_repeatedRows = [];
+
 
     // Public Methods
     // =========================================================================
+
+    public function init(): void
+    {
+        parent::init();
+
+        // Clients saved after removing a row could be stored with the table's rows, rather than names and values
+        $this->_normalizeRows('queryParams', true);
+        $this->_normalizeRows('headers', true);
+    }
 
     public function isConfigured(): bool
     {
@@ -60,28 +72,24 @@ class Generic extends CredentialsClient
         return array_merge($config, $this->getProviderOptions());
     }
 
+    public function getTableRows(string $attribute): array
+    {
+        // Include any repeated names, so they can be fixed
+        return $this->_getRepeatedRows($attribute)['rows'] ?? parent::getTableRows($attribute);
+    }
+
+    public function validateRepeatedNames(string $attribute): void
+    {
+        if ($repeated = $this->_getRepeatedRows($attribute)) {
+            $this->addError($attribute, Craft::t('consume', '“{name}” can only be used once.', ['name' => $repeated['name']]));
+        }
+    }
+
     public function beforeSave(bool $isNew): bool
     {
-        // Normalise editable table values
-        if (isset($this->queryParams[0])) {
-            $queryParams = [];
-
-            foreach ($this->queryParams as $param) {
-                $queryParams[$param['key']] = $param['value'];
-            }
-
-            $this->queryParams = $queryParams;
-        }
-
-        if (isset($this->headers[0])) {
-            $headers = [];
-
-            foreach ($this->headers as $header) {
-                $headers[$header['key']] = $header['value'];
-            }
-
-            $this->headers = $headers;
-        }
+        // Normalise editable table values. A `beforeSaveClient` listener can add a row for a name that's already there, to replace it.
+        $this->_normalizeRows('queryParams');
+        $this->_normalizeRows('headers');
 
         if (isset($this->httpAuth[0])) {
             $this->httpAuth = [
@@ -107,7 +115,51 @@ class Generic extends CredentialsClient
             },
         ];
 
+        $rules[] = [['queryParams', 'headers'], 'validateRepeatedNames', 'skipOnEmpty' => false];
+
         return $rules;
+    }
+
+
+    // Private Methods
+    // =========================================================================
+
+    private function _getRepeatedRows(string $attribute): ?array
+    {
+        $repeated = $this->_repeatedRows[$attribute] ?? null;
+
+        // The values could have been replaced since, such as by a `beforeSaveClient` listener
+        return $repeated && $repeated['values'] === $this->$attribute ? $repeated : null;
+    }
+
+    private function _normalizeRows(string $attribute, bool $rememberRepeated = false): void
+    {
+        $rows = [];
+        $values = [];
+        $repeated = null;
+
+        foreach ($this->$attribute as $key => $value) {
+            // Editable table rows keep their original index when others are removed, so there might not be a first one
+            if (is_array($value) && array_key_exists('key', $value)) {
+                $key = $value['key'] ?? '';
+                $value = $value['value'] ?? '';
+            }
+
+            $rows[] = ['key' => $key, 'value' => $value];
+
+            // A blank header name fails every request
+            if ((string)$key !== '') {
+                $repeated ??= array_key_exists($key, $values) ? (string)$key : null;
+                $values[$key] = $value;
+            }
+        }
+
+        $this->$attribute = $values;
+
+        // Only one value is kept for each name, so remember the rows to show them again with the error
+        if ($repeated !== null && $rememberRepeated) {
+            $this->_repeatedRows[$attribute] = ['name' => $repeated, 'rows' => $rows, 'values' => $values];
+        }
     }
 
 }

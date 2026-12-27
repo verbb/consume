@@ -4,6 +4,7 @@
 
 ### Added
 - Added a **Use Expiring Tokens** setting to Shopify clients. Shopify requires these tokens for apps created on or after 1 December 2026, and for all public apps from 1 January 2027. It’s on for new clients and off for existing ones, so turn it on and connect again if your app needs it. Read the [Shopify docs](https://verbb.io/craft-plugins/consume/docs/v2/providers/all-providers#shopify) if the same app is used on more than one site.
+- Added a message when a **Query String** or **Headers** name is used twice on a Credentials client. Only the last one used to be saved.
 
 ### Changed
 - Deleting an OAuth client now deletes its stored token as well.
@@ -14,6 +15,7 @@
 - Fixed a high-severity cross-site scripting vulnerability.
 - Fixed Generic OAuth clients being unable to connect with the Authorization Code grant. If you have a custom client type that extends the Generic one and calls `getAuthorizationUrl()` to read the setting, use `App::parseEnv($this->authorizationUrl)` instead.
 - Fixed OAuth clients with no scopes set requesting an empty scope instead of the provider’s default scopes.
+- Fixed Credentials clients breaking after removing the first **Query String** or **Headers** row, or saving a blank **Headers** row. Also fixed an error when a `beforeSaveClient` listener added a header or query param by name.
 - Fixed being unable to save an enabled Apple client.
 - Fixed Mastodon clients being unable to connect. Enter your server’s address in the new **Instance URL** field.
 - Fixed Marketo clients being unable to connect. Enter your account’s address in the new **API Domain** field.
@@ -32,6 +34,7 @@
 - Fixed options passed with an OAuth client’s handle, such as `headers` and `query`, being ignored.
 - Fixed Salesforce and Square requests failing when given a relative endpoint.
 - Fixed OAuth token and account requests ignoring the `httpProxy` setting and `config/guzzle.php`.
+- Fixed a value of `0` in a Credentials client’s **Query String** or **Headers** being lost when the client is saved again.
 - Fixed missing warnings for client fields set in `config/consume.php`.
 
 ## 2.0.27 - 2026-12-19

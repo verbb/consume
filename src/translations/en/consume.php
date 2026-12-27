@@ -113,4 +113,5 @@ return [
   'Whether to use the {provider} sandbox.' => 'Whether to use the {provider} sandbox.',
   '{provider} connected.' => '{provider} connected.',
   '{provider} disconnected.' => '{provider} disconnected.',
+  '“{name}” can only be used once.' => '“{name}” can only be used once.',
 ];

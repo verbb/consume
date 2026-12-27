@@ -57,6 +57,16 @@ abstract class CredentialsClient extends Client implements CredentialsProviderIn
         return Craft::$app->getView()->renderTemplate("consume/clients/credentials/_types/$handle", $variables);
     }
 
+    /**
+     * Returns names and values as rows for an editable table. Custom types can use the Generic client's template without extending it.
+     */
+    public function getTableRows(string $attribute): array
+    {
+        $values = $this->$attribute ?: [];
+
+        return array_map(fn($key, $value) => ['key' => $key, 'value' => $value], array_keys($values), $values);
+    }
+
     public function isConfigured(): bool
     {
         return false;
