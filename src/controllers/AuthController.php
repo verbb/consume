@@ -20,7 +20,10 @@ class AuthController extends Controller
     // Properties
     // =========================================================================
 
-    protected array|int|bool $allowAnonymous = ['callback'];
+    // The provider can send an admin back without their session cookie, and clients are often connected before a site is live
+    protected array|int|bool $allowAnonymous = [
+        'callback' => self::ALLOW_ANONYMOUS_LIVE | self::ALLOW_ANONYMOUS_OFFLINE,
+    ];
 
 
     // Public Methods
@@ -72,6 +75,11 @@ class AuthController extends Controller
     public function actionCallback(): ?Response
     {
         $oauth = Auth::getInstance()->getOAuth();
+
+        // Browsers withhold `SameSite=Strict` cookies from the provider's redirect, so reload to get the user's session back
+        if ($response = $oauth->reloadCrossSiteCallback()) {
+            return $response;
+        }
 
         if ($response = $oauth->prepareCallback('consume')) {
             return $response;
