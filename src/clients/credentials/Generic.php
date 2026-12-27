@@ -8,6 +8,8 @@ use craft\helpers\App;
 
 use verbb\auth\helpers\UrlHelper as AuthUrlHelper;
 
+use Psr\Http\Message\ResponseInterface;
+
 class Generic extends CredentialsClient
 {
     // Properties
@@ -39,10 +41,55 @@ class Generic extends CredentialsClient
         return (bool)$this->url;
     }
 
+    public function request(string $method = 'GET', string $uri = '', array $options = []): ResponseInterface
+    {
+        // Guzzle's `query` option replaces a query string in the URL and in the client's own options. Adding this
+        // client's params always sets that option, so carry over whatever it would have replaced.
+        if ($this->queryParams && !isset($options['query'])) {
+            $config = $this->getCredentialsProviderConfig();
+            $url = $uri !== '' ? $uri : (string)($config['base_uri'] ?? '');
+            $query = $config['query'] ?? explode('?', explode('#', $url)[0], 2)[1] ?? null;
+
+            // Client types that extend this one can add to `query` as an array, so only leave it as text when parsing would change it
+            if (is_string($query)) {
+                parse_str($query, $parsed);
+
+                if (urldecode(http_build_query($parsed)) === urldecode($query)) {
+                    $query = $parsed;
+                }
+            }
+
+            if ($query) {
+                $options['query'] = $query;
+            }
+        }
+
+        return parent::request($method, $uri, $options);
+    }
+
     public function getCredentialsProviderOptions(array $options = []): array
     {
+        $params = [];
+
         foreach ($this->queryParams as $key => $value) {
-            $options['query'][App::parseEnv($key)] = App::parseEnv($value);
+            // Some APIs have params that start with a `$`, such as `$limit`, so keep a name that isn't an environment variable
+            $params[App::parseEnv($key) ?? $key] = $this->_parseValue($value);
+        }
+
+        if (!$params) {
+            return $options;
+        }
+
+        $query = $options['query'] ?? [];
+
+        // Keep a query string as it was written, as parsing it would lose repeated params and change some names
+        if (is_string($query)) {
+            $pairs = array_filter(explode('&', $query), fn($pair) => $pair !== '' && !array_key_exists(urldecode(explode('=', $pair, 2)[0]), $params));
+            $pairs[] = http_build_query($params, '', '&', PHP_QUERY_RFC3986);
+
+            $options['query'] = implode('&', array_filter($pairs));
+        } else {
+            $options['query'] = array_replace($query, $params);
         }
 
         return $options;
@@ -53,19 +100,21 @@ class Generic extends CredentialsClient
         $url = App::parseEnv($this->url);
 
         $config = array_filter([
-            'base_uri' => rtrim($url, '/'),
+            'base_uri' => $url,
         ]);
 
         if ($this->headers) {
             foreach ($this->headers as $key => $value) {
-                $config['headers'][App::parseEnv($key)] = App::parseEnv($value);
+                $config['headers'][App::parseEnv($key)] = $this->_parseValue($value);
             }
         }
 
-        if ($auth = array_filter(array_values($this->httpAuth))) {
-            foreach ($auth as $value) {
-                $config['auth'][] = App::parseEnv($value);
-            }
+        // The names can be in either order in the config file, or one can be left out
+        $httpAuth = array_is_list($this->httpAuth) ? $this->httpAuth : array_replace(['username' => null, 'password' => null], $this->httpAuth);
+
+        // Some APIs take a key as the username with no password, but Guzzle always needs both
+        if (array_filter($httpAuth)) {
+            $config['auth'] = array_map(fn($value) => (string)$this->_parseValue($value), array_pad(array_values($httpAuth), 2, null));
         }
 
         // Merge in any additional config options set at the template level
@@ -160,6 +209,14 @@ class Generic extends CredentialsClient
         if ($repeated !== null && $rememberRepeated) {
             $this->_repeatedRows[$attribute] = ['name' => $repeated, 'rows' => $rows, 'values' => $values];
         }
+    }
+
+    private function _parseValue(mixed $value): mixed
+    {
+        $value = App::parseEnv($value);
+
+        // Craft turns `true` and `false` in environment variables into booleans, but these are sent as text
+        return is_bool($value) ? ($value ? 'true' : 'false') : $value;
     }
 
 }

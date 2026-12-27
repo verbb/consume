@@ -31,10 +31,15 @@
 - Fixed being sent to the login page after connecting a client when `sameSiteCookieValue` is `Strict`, except on sites that use `headlessMode` or an empty `cpTrigger`.
 - Fixed OAuth clients being disconnected when they were saved with no change to their connection settings.
 - Fixed `enabled` in a client’s `config/consume.php` settings being ignored when fetching data.
+- Fixed query params in an endpoint being dropped, and `query` strings failing, for Credentials clients with their own **Query String** values.
 - Fixed options passed with an OAuth client’s handle, such as `headers` and `query`, being ignored.
 - Fixed Salesforce and Square requests failing when given a relative endpoint.
 - Fixed OAuth token and account requests ignoring the `httpProxy` setting and `config/guzzle.php`.
+- Fixed Credentials clients failing when **HTTP Authentication** has a username but no password, or sending them swapped when `httpAuth` lists the password first.
+- Fixed **Query String** names that start with `$`, such as `$limit`, being sent without a name.
 - Fixed a value of `0` in a Credentials client’s **Query String** or **Headers** being lost when the client is saved again.
+- Fixed environment variables set to `true` or `false` being sent as `1`, `0` or an empty header.
+- Fixed a trailing slash being removed from a Credentials client’s **URL**.
 - Fixed missing warnings for client fields set in `config/consume.php`.
 
 ## 2.0.27 - 2026-12-19
