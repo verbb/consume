@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Added
+- Added a **Use Expiring Tokens** setting to Shopify clients. Shopify requires these tokens for apps created on or after 1 December 2026, and for all public apps from 1 January 2027. It’s on for new clients and off for existing ones, so turn it on and connect again if your app needs it. Read the [Shopify docs](https://verbb.io/craft-plugins/consume/docs/v2/providers/all-providers#shopify) if the same app is used on more than one site.
+
 ### Changed
 - Updated Plugin Kit to 2.6.1 and the frontend build toolchain to Vite 8.3.8.
 

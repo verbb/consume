@@ -954,6 +954,10 @@ Follow the below steps to connect to the Shopify API.
 1. Copy the **Client Secret** from Shopify and paste in the **Client Secret** field in Consume.
 1. In the **Shop Subdomain** field in Consume, enter the first part of your store’s `.myshopify.com` domain, such as `my-store`.
 
+The **Use Expiring Tokens** setting is on for new clients. Shopify requires expiring tokens for apps created on or after 1 December 2026, and for all public apps from 1 January 2027. The setting is off for clients saved before Consume had it. To use expiring tokens with one of those, turn it on, save, and connect the client again.
+
+With this setting on, use a separate Shopify app for each site or environment. Connecting the same app and shop from two sites disconnects the first one.
+
 
 ## Slack
 Follow the below steps to connect to the Slack API.

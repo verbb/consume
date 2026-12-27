@@ -25,6 +25,7 @@ class Shopify extends OAuthClient
     public static string $providerHandle = 'shopify';
     public string $scopeSeparator = ',';
     public ?string $subdomain = null;
+    public bool|string|null $expiringTokens = null;
 
 
     // Public Methods
@@ -44,6 +45,25 @@ class Shopify extends OAuthClient
         $config['shop'] = $shop && !str_contains($shop, '.') ? "$shop.myshopify.com" : $shop;
 
         return $config;
+    }
+
+    public function getAccessTokenOptions(array $options = []): array
+    {
+        $options = parent::getAccessTokenOptions($options);
+
+        // Without this, Shopify gives new apps a token that its Admin API refuses
+        return $this->expiringTokens ? $options + ['expiring' => 1] : $options;
+    }
+
+    public function beforeSave(bool $isNew): bool
+    {
+        // Clients saved before this setting existed don't have a value, and keep the tokens that they were set up for.
+        // The form posts an empty string when it's off, which has to stay different from having no value.
+        if ($isNew) {
+            $this->expiringTokens ??= true;
+        }
+
+        return parent::beforeSave($isNew);
     }
 
 

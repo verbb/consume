@@ -13,3 +13,12 @@
     warning: macros.configWarning("clients.#{client.handle}.subdomain", 'consume'),
     errors: client.getErrors('subdomain'),
 }) }}
+
+{{ macros.proxyField(fieldVariables, 'lightswitchField', {
+    label: 'Use Expiring Tokens' | t('consume'),
+    instructions: 'Whether to ask {provider} for access tokens that expire, which public apps and apps created since December 1, 2026 must use. Changing this disconnects the client.' | t('consume'),
+    name: 'expiringTokens',
+    on: client.expiringTokens ?? not client.id,
+    warning: macros.configWarning("clients.#{client.handle}.expiringTokens", 'consume'),
+    errors: client.getErrors('expiringTokens'),
+}) }}
