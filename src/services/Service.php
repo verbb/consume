@@ -26,7 +26,9 @@ use Throwable;
 
 use GuzzleHttp\Exception\RequestException;
 use GuzzleHttp\Psr7\Response;
+use League\OAuth2\Client\Provider\Exception\IdentityProviderException;
 use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\StreamInterface;
 use Symfony\Component\Serializer\Encoder\CsvEncoder;
 use Symfony\Component\Serializer\Encoder\XmlEncoder;
 use verbb\auth\helpers\UrlHelper as AuthUrlHelper;
@@ -245,8 +247,29 @@ class Service extends Component
             ]);
 
             // Check if we want to return any errors rather than just return `null`
-            if ($e instanceof RequestException && $includeErrorResponse && !ResponseLimiter::isResponseTooLarge($e)) {
-                return ['error' => $this->_parseResponse($format, $e->getResponse())];
+            if ($e instanceof RequestException && $e->hasResponse() && $includeErrorResponse && !ResponseLimiter::isResponseTooLarge($e)) {
+                return ['error' => $this->_parseErrorResponse($format, $e->getResponse())];
+            }
+
+            // Some APIs report an error with a 200 status, which an OAuth provider throws as its own exception
+            if ($e instanceof IdentityProviderException && $includeErrorResponse) {
+                $response = $e->getResponseBody();
+
+                // Depending on the provider, this is the response, its body, its text or the parsed error
+                if (is_string($response) || $response instanceof StreamInterface) {
+                    $response = new Response(body: $response);
+                }
+
+                if ($response instanceof ResponseInterface) {
+                    // The provider has already read this to find the error
+                    if ($response->getBody()->isSeekable()) {
+                        $response->getBody()->rewind();
+                    }
+
+                    $response = $this->_parseErrorResponse($format, $response);
+                }
+
+                return ['error' => $response];
             }
         }
 
@@ -328,6 +351,16 @@ class Service extends Component
     private function _stripConsumeOnlyOptions(array $options): array
     {
         return ArrayHelper::without($options, ...self::CONSUME_ONLY_OPTIONS);
+    }
+
+    private function _parseErrorResponse(string $format, ResponseInterface $response): mixed
+    {
+        try {
+            return $this->_parseResponse($format, $response);
+        } catch (Throwable) {
+            // Servers and proxies often send errors as HTML whatever format was asked for, so return the body as it is
+            return (string)$response->getBody();
+        }
     }
 
     private function _parseResponse(string $format, mixed $response): mixed

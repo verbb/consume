@@ -48,6 +48,8 @@
 - Fixed a trailing slash being removed from a Credentials client’s **URL**.
 - Fixed XML attributes such as long IDs, versions and prices being changed when they look like numbers.
 - Fixed OAuth clients returning `null` when a response is a number or boolean.
+- Fixed `includeErrorResponse` throwing an error when the response isn’t in the expected format.
+- Fixed `includeErrorResponse` returning `null` for OAuth clients when the API reports an error with a 200 status.
 - Fixed an error when reading a cached response fetched with `format: 'raw'`.
 - Fixed error responses being cached when `http_errors` is `false`.
 - Fixed requests no longer being cached in long-running processes after a client is saved or caches are cleared.
