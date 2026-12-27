@@ -27,7 +27,7 @@
 
 {{ macros.proxyField(fieldVariables, 'autosuggestField', {
     label: 'Account' | t('consume'),
-    instructions: 'Enter your {provider} {label} here.' | t('consume'),
+    instructions: 'Enter the first part of your {provider} domain, without the region. If a US domain ends in `.us.auth0.com`, include `.us`, such as `my-tenant.us`.' | t('consume'),
     name: 'account',
     required: true,
     suggestEnvVars: true,

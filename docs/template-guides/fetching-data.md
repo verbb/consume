@@ -71,6 +71,18 @@ Additional request parameters can be provided to `fetchData()`, which are:
 
 Here, we're triggering a `GET` request to the `/account` endpoint (relative to the full URL defined in your `exampleClientHandle` client) and passing in a query string to limit (`?limit=5`).
 
+Use `query` instead of an endpoint that's only a query string. If the client's URL is the full address of an endpoint, such as `https://api.example.com/items`, an endpoint of `?page=2` requests `https://api.example.com/items/?page=2`, and some APIs don't accept the extra slash.
+
+Generic OAuth clients send the access token in the `Authorization` header, and again as `access_token` in the URL. If the API refuses a token that's sent twice, leave it out of the URL.
+
+```twig
+{% set data = craft.consume.fetchData('exampleClientHandle', 'GET', 'account', {
+    query: {
+        access_token: null,
+    },
+}) %}
+```
+
 ### Errors
 Consume by default will not return any data if an error or exception occurs. You'll just get `null` back from a `fetchData` request. To change this, you can pass `includeErrorResponse` as an option to the request.
 

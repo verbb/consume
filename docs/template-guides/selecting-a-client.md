@@ -20,7 +20,7 @@ Checking the client first lets you show a fallback, such as a "temporarily unava
 
 `craft.consume.getAllConfiguredClients()` returns an array of the enabled [Client](docs:reference/client) objects that have the settings they need to make requests. A Generic credentials client needs a URL, and an OAuth client needs its client ID and secret (Apple also needs its team ID and key file). It takes no arguments.
 
-A configured OAuth client isn't necessarily connected yet, so use `client.isConnected()` when you need to know whether it can make requests. This example lists the configured clients with their connection status, which can help when you're testing a development installation.
+A configured OAuth client isn't necessarily connected yet. `client.isConnected()` tells you whether it has a stored access token. It doesn't check that the provider still accepts the token, so allow for `fetchData()` returning `null` as well. This example lists the configured clients with their connection status, which can help when you're testing a development installation.
 
 ```twig
 <ul>

@@ -33,7 +33,6 @@ Consume integrates with the following providers:
 - [Facebook](https://facebook.com)
 - [Fitbit](https://fitbit.com)
 - [Foursquare](https://foursquare.com)
-- [Foursquare](https://foursquare.com)
 - [FreshBooks](https://freshbooks.com)
 - [GitHub](https://github.com)
 - [GitLab](https://gitlab.com)
@@ -159,8 +158,13 @@ Follow the below steps to connect to the Auth0 API.
 1. Select **Regular web Applications** and click the **Create** button.
 1. Navigate to the **Settings** tab.
 1. In the **Applications URI's** field, enter the value from the **Redirect URI** field in Consume.
+1. Find the **Domain** in Auth0, such as `my-tenant.eu.auth0.com`. In Consume, enter `eu` in the **Region** field and `my-tenant` in the **Account** field.
+    - For a US domain that ends in `.us.auth0.com`, enter `us` in the **Region** field and include `.us` in the **Account** field, such as `my-tenant.us`.
+    - Do the same for a region that Consume doesn’t list, such as `my-tenant.ca` for `my-tenant.ca.auth0.com`.
+    - If you use your own domain with Auth0, also enter it in the **Custom Domain** field.
 1. Copy the **Client ID** from Auth0 and paste in the **Client ID** field in Consume.
 1. Copy the **Client Secret** from Auth0 and paste in the **Client Secret** field in Consume.
+1. In the **Scopes** field in Consume, add `openid`, `profile` and `email`, along with `offline_access` so the connection can be refreshed without reconnecting. In Auth0, also check that the **Refresh Token** grant type is on for the application, and turn on **Allow Offline Access** for the API you use.
 1. Navigate to the **Users** tab in the user management from the left panel.
 1. Click the  **Create User** button.
 1. Enter all required details and click the **Create** button.
@@ -194,6 +198,10 @@ Follow the below steps to connect to the Azure API.
 1. Click the **New client secret** button.
 1. Copy the **Client Secret** from Azure and paste in the **Client Secret** field in Consume.
 
+:::warning
+This client requests data from Microsoft’s Azure AD Graph API, which Microsoft has retired. Use [Microsoft Entra](#microsoft-entra) for new clients. It uses the Microsoft Graph API instead.
+:::
+
 
 ## Basecamp
 Follow the below steps to connect to the Basecamp API.
@@ -206,6 +214,8 @@ Follow the below steps to connect to the Basecamp API.
 1. Click the **Register app** button.
 1. Copy the **Client ID** from Basecamp and paste in the **Client ID** field in Consume.
 1. Copy the **Client Secret** from Basecamp and paste in the **Client Secret** field in Consume.
+
+Requests need a full address that includes your account ID. For a client with the handle `basecamp`, fetch `craft.consume.fetchData('basecamp', 'GET', 'authorization.json')`. In its `accounts`, find the `href` of your account, and add the endpoint to it, such as `craft.consume.fetchData('basecamp', 'GET', 'https://3.basecampapi.com/12345/projects.json')`.
 
 
 ## Bitbucket
@@ -275,8 +285,9 @@ Follow the below steps to connect to the ConstantContact API.
 1. Click on the **New Application** button at top-right.
 1. Enter a name in the popup window and click **Save**.
 1. In the **Redirect URI** field, enter the value from the **Redirect URI** field in Consume.
-1. Copy the **API Key** from Constant Contact and paste in the **API Key** field in Consume.
-1. Click the **Generate Secret** button, copy the **App Secret** and paste it into the **App Secret** field in Consume.
+1. In the **Scopes** field in Consume, add the scopes your requests need, along with `offline_access` so the connection can be refreshed without reconnecting.
+1. Copy the **API Key** from Constant Contact and paste in the **Client ID** field in Consume.
+1. Click the **Generate Secret** button, copy the **App Secret** and paste it into the **Client Secret** field in Consume.
 
 
 ## Deezer
@@ -298,6 +309,7 @@ Follow the below steps to connect to the DeviantArt API.
 ### Connect to the DeviantArt API
 1. Go to <a href="https://www.deviantart.com/developers/apps" target="_blank">DeviantArt</a> and login to your account.
 1. Click the **Register your Application** button.
+1. Select **Confidential** for the client type, as a public one has no Client Secret.
 1. In the **Redirect URI** field, enter the value from the **Redirect URI** field in Consume.
 1. Copy the **Client ID** from DeviantArt and paste in the **Client ID** field in Consume.
 1. Copy the **Client Secret** from DeviantArt and paste in the **Client Secret** field in Consume.
@@ -330,6 +342,8 @@ Follow the below steps to connect to the Disqus API.
 1. Copy the **Public Key** from Disqus and paste in the **Client ID** field in Consume.
 1. Copy the **Private Key** from Disqus and paste in the **Client Secret** field in Consume.
 
+Requests also need your app’s secret key. Add it to `query` as `api_secret`, such as `craft.consume.fetchData('disqus', 'GET', 'users/details.json', { query: { api_secret: getenv('DISQUS_API_SECRET') } })`.
+
 
 ## Docusign
 Follow the below steps to connect to the Docusign API.
@@ -343,6 +357,9 @@ Follow the below steps to connect to the Docusign API.
 1. In the **Redirect URI** field, enter the value from the **Redirect URI** field in Consume.
 1. Copy the **Integration Key** from Disqus and paste in the **Client ID** field in Consume.
 1. Copy the **Secret Key** from Disqus and paste in the **Client Secret** field in Consume.
+1. If you add scopes to the **Scopes** field in Consume, include both `signature` and `extended`, in separate rows. Without `extended`, you’ll need to reconnect about 30 days after connecting. With it, the connection continues as long as it’s refreshed at least once every 30 days.
+
+Each Docusign account has its own API address, so use a full address for your requests. For a client with the handle `docusign`, fetch `craft.consume.fetchData('docusign', 'GET', 'userinfo')`. In its `accounts`, find the `base_uri` and `account_id` of your account, and use them together, such as `craft.consume.fetchData('docusign', 'GET', 'https://na3.docusign.net/restapi/v2.1/accounts/12345/templates')`.
 
 
 ## Dribbble
@@ -446,17 +463,11 @@ Follow the below steps to connect to the Facebook API.
 1. Copy the **App ID** from Facebook and paste in the **Client ID** field in Consume.
 1. Copy the **App Secret** from Facebook and paste in the **Client Secret** field in Consume.
 
+The connection lasts about 60 days and can’t be refreshed. Before it ends, renew it by clicking **Disconnect** and then **Connect** on the client in Consume.
+
 
 ## Fitbit
-Follow the below steps to connect to the Fitbit API.
-
-### Connect to the Fitbit API
-1. Go to <a href="https://dev.fitbit.com" target="_blank">Fitbit</a> and login to your account.
-1. Navigate to **Manage** → **Register an App**.
-1. In the **Callback URL** field, enter the value from the **Redirect URI** field in Consume.
-1. Fill in the rest of the form, and click the **Register** button.
-1. Copy the **Client ID** from Fitbit and paste in the **Client ID** field in Consume.
-1. Copy the **Client Secret** from Fitbit and paste in the **Client Secret** field in Consume.
+The Fitbit client can no longer connect. Google turned off Fitbit’s API on 2 November 2026 and replaced it with the <a href="https://developers.google.com/health/about" target="_blank">Google Health API</a>, which has a different login and data format.
 
 
 ## Foursquare
@@ -643,32 +654,40 @@ Follow the below steps to connect to the Infusionsoft API.
 
 
 ## Instagram
-Follow the below steps to connect to the Instagram API.
+Follow the below steps to connect to the Instagram API. The client signs in with Facebook, so your Instagram account must be a professional account that’s connected to a Facebook Page.
 
 ### Connect to the Instagram API
 1. Go to the <a href="https://developers.facebook.com/apps/" target="_blank">Meta for Developers</a> page.
-1. Click the **Create App** button.
-1. Select **None** as the **App Type**, and fill in the rest of the details.
-1. Once created, in the left-hand sidebar, click the **Add Product** button and select **Instagram Basic Display**.
-1. At the bottom of the page, click the **Create New App** button.
-1. Enter the name of your new Facebook app, and click the **Click Create App** button.
-1. For the **Valid OAuth Redirect URIs** setting, enter the value from the **Redirect URI** field in Consume.
-1. For the **Deauthorize Callback URIs** setting, enter the value from the **Redirect URI** field in Consume.
-1. For the **Data Deletion Request Callback URL** setting, enter the value from the **Redirect URI** field in Consume.
-1. Navigate to **App Roles** → **Roles** in the left-hand sidebar.
-1. Under the **Instagram Testers** section, click the **Add Instagram Testers** button.
-1. Provide your Instagram account’s username(s).
-1. Click the **Submit** button to send the invitation.
-    - Go to <a href="https://instagram.com/" target="_blank">Instagram</a> and login to the account you just invited.
-    - Navigate to **(Profile Icon)** → **Edit Profile** → **Apps and Websites**.
-    - Under the **Tester Invites** tab, accept the invitation.
-1. Navigate to **App Review** → **Requests**.
-1. Switch the **App Mode** toggle to **Live**.
-1. Click **Request Permissions or Features**.
-1. Locate the **email** permission and click the **Get advanced access** button.
-1. Navigate to **Settings* → **Basic**.
-1. Copy the **App ID** from Instagram and paste in the **Client ID** field in Consume.
-1. Copy the **App Secret** from Instagram and paste in the **Client Secret** field in Consume.
+1. Click the **Create App** button, and fill in the details.
+1. Add the **Facebook Login** product to your app.
+1. In the settings for **Facebook Login**, enter the value from the **Redirect URI** field in Consume in the **Valid OAuth Redirect URIs** field.
+1. Click the **Save Changes** button.
+1. Navigate to **App Settings** → **Basic**.
+1. Copy the **App ID** from Meta and paste in the **Client ID** field in Consume.
+1. Copy the **App Secret** from Meta and paste in the **Client Secret** field in Consume.
+1. Add `instagram_basic` and `pages_show_list` to the **Scopes** field in Consume, in separate rows, along with any others your requests need.
+
+Before people without a role on your app can connect, Meta needs to approve the permissions in **App Review**.
+
+The connection lasts about 60 days and can’t be refreshed. Before it ends, renew it by clicking **Disconnect** and then **Connect** on the client in Consume.
+
+
+## Jira
+Follow the below steps to connect to the Jira Cloud API.
+
+### Connect to the Jira API
+1. Go to the <a href="https://developer.atlassian.com/console/myapps/" target="_blank">Atlassian developer console</a> and login to your account.
+1. Create an app that uses OAuth 2.0, or select an existing one.
+1. Select **Permissions** in the left-hand sidebar, and add the Jira permissions your requests need.
+1. Select **Authorization** in the left-hand sidebar, and click **Configure** next to **OAuth 2.0 (3LO)**.
+1. In the **Callback URL** field, enter the value from the **Redirect URI** field in Consume.
+1. Click the **Save changes** button.
+1. Select **Settings** in the left-hand sidebar.
+1. Copy the **Client ID** from Atlassian and paste in the **Client ID** field in Consume.
+1. Copy the **Secret** from Atlassian and paste in the **Client Secret** field in Consume.
+1. Add the scopes your requests need to the **Scopes** field in Consume, along with `offline_access` so the connection can be refreshed without reconnecting.
+
+Requests need a full address that includes the ID of your Jira site. For a client with the handle `jira`, fetch `craft.consume.fetchData('jira', 'GET', 'https://api.atlassian.com/oauth/token/accessible-resources')`. Find the `id` of your site, and use it in the address, such as `craft.consume.fetchData('jira', 'GET', 'https://api.atlassian.com/ex/jira/11223344-a1b2-3b33-c444-def123456789/rest/api/3/project/search')`.
 
 
 ## Line
@@ -709,6 +728,8 @@ Follow the below steps to connect to the LinkedIn API.
 1. Copy the **Client ID** from LinkedIn and paste in the **Client ID** field in Consume.
 1. Copy the **Client Secret** from LinkedIn and paste in the **Client Secret** field in Consume.
 
+The connection lasts 60 days, and only approved Marketing Developer Platform partners can refresh it. For other apps, renew it before it ends by clicking **Disconnect** and then **Connect** on the client in Consume.
+
 
 ## Linode
 Follow the below steps to connect to the Linode API.
@@ -736,6 +757,8 @@ Follow the below steps to connect to the Mailchimp API.
 1. In the **Redirect URI** field, enter the value from the **Redirect URI** field in Consume.
 1. Copy the **Client ID** from Mailchimp and paste in the **Client ID** field in Consume.
 1. Copy the **Client Secret** from Mailchimp and paste in the **Client Secret** field in Consume.
+
+Requests need a full address that starts with your account’s data centre. You’ll find it at the start of the address in your browser when you’re logged in to Mailchimp, such as `us6` in `https://us6.admin.mailchimp.com`. For a client with the handle `mailchimp`, fetch your audiences with `craft.consume.fetchData('mailchimp', 'GET', 'https://us6.api.mailchimp.com/3.0/lists')`.
 
 
 ## Mail.Ru
@@ -792,6 +815,16 @@ Follow the below steps to connect to the Meetup API.
 1. Copy the **Client ID** from Meetup and paste in the **Client ID** field in Consume.
 1. Copy the **Client Secret** from Meetup and paste in the **Client Secret** field in Consume.
 
+Meetup’s API uses GraphQL, so every request is a `POST` to `gql-ext`.
+
+```twig
+{% set data = craft.consume.fetchData('meetup', 'POST', 'gql-ext', {
+    json: {
+        query: '{ self { id name } }',
+    },
+}) %}
+```
+
 
 ## Microsoft
 Follow the below steps to connect to the Microsoft API.
@@ -832,22 +865,6 @@ Follow the below steps to connect to the Microsoft Graph API through Microsoft E
 Requests use `https://graph.microsoft.com/v1.0/` as the base URL. For a client with the handle `outlook`, fetch the connected account's calendars with `craft.consume.fetchData('outlook', 'GET', 'me/calendars')`.
 
 
-## Myob
-Follow the below steps to connect to the Myob API.
-
-### Connect to the Myob API
-1. Go to <a href="https://my.myob.com.au" target="_blank">Myob</a> and login to your account.
-1. Click the **Developer** tab.
-    - Contact MYOB if you don't see the **Developer** tab in your account.
-1. Click the **Register App** button.
-1. Fill in the form details.
-1. In the **Redirect URI** field, enter the value from the **Redirect URI** field in Consume.
-1. Click the **Register Application** button.
-1. Copy the **API Key** from Myob and paste in the **Client ID** field in Consume.
-1. Copy the **API Secret** from Myob and paste in the **Client Secret** field in Consume.
-1. Enter your **Username**, **Password** and **Company Name** for your Myob account into the fields below.
-
-
 ## Odnoklassniki
 Follow the below steps to connect to the Odnoklassniki API.
 
@@ -872,6 +889,13 @@ Follow the below steps to connect to the PayPal API.
 1. Enter a **App Name** and select **Merchant** for the **App Type**.
 1. Copy the **Client ID** from PayPal and paste in the **Client ID** field in Consume.
 1. Copy the **Secret** from PayPal and paste in the **Client Secret** field in Consume.
+1. In PayPal, under **Other features**, select **Log in with PayPal**, then **Advanced Settings**.
+1. In the **Return URL** field, enter the value from the **Redirect URI** field in Consume.
+1. Select the information you need, enter your **Privacy policy URL** and **User agreement URL**, and save. A new URL can take a few hours to work.
+1. For a sandbox app, turn on **Use Sandbox** in Consume.
+1. In the **Scopes** field in Consume, add `openid`, along with any others you need, such as `profile` or `email`.
+
+PayPal reviews **Log in with PayPal** for live apps, which can take a few weeks. Sandbox apps don’t need a review.
 
 
 ## Pinterest
@@ -893,9 +917,15 @@ Follow the below steps to connect to the Pipedrive API.
 
 ### Connect to the Pipedrive API
 1. Go to <a href="https://www.pipedrive.com/" target="_blank">Pipedrive</a> and login to your account.
-1. Click on your profile dropdown on the top-right of the screen, and select **Personal Preferences**.
-1. Click on the **API** tab.
-1. Copy the **Your personal API token** from Pipedrive and paste in the **API Key** field in Consume.
+1. Go to the <a href="https://app.pipedrive.com/developer-hub" target="_blank">Developer Hub</a>.
+1. Click the **Create an app** button and choose the type of app to create.
+1. In the **Basic info** tab, enter the value from the **Redirect URI** field in Consume in the **Callback URL** field.
+1. Fill in the rest of the form details and save the app.
+1. Go to the **OAuth & access scopes** tab, and choose the scopes you need.
+1. Copy the **Client ID** from Pipedrive and paste in the **Client ID** field in Consume.
+1. Copy the **Client Secret** from Pipedrive and paste in the **Client Secret** field in Consume.
+
+Pipedrive recommends using your company’s own address for requests. For a client with the handle `pipedrive`, use the full address, such as `craft.consume.fetchData('pipedrive', 'GET', 'https://my-company.pipedrive.com/api/v1/deals')`.
 
 
 ## Reddit
@@ -929,8 +959,8 @@ Follow the below steps to connect to the Salesforce API.
     - Tick **Require Secret for Web Server Flow**.
     - Untick **Require Secret for Refresh Token Flow**.
 1. Click the **Save** button.
-1. Copy the **Consumer Key** from Salesforce and paste in the **Consumer Key** field in Consume.
-1. Copy the **Consumer Secret** from Salesforce and paste in the **Consumer Secret** field in Consume.
+1. Copy the **Consumer Key** from Salesforce and paste in the **Client ID** field in Consume.
+1. Copy the **Consumer Secret** from Salesforce and paste in the **Client Secret** field in Consume.
 1. Click on the **Manage** button.
 1. Click on the **Edit Policies** button.
 1. In the **OAuth policies** section:
@@ -940,6 +970,7 @@ Follow the below steps to connect to the Salesforce API.
 1. In the **Session Policies** section:
     - Untick **High assurance session required**.
 1. Click the **Save** button.
+1. In the **Scopes** field in Consume, add `api`, `openid` and `refresh_token` in separate rows. Without `refresh_token`, the connection can’t be refreshed and you’ll need to reconnect when the Salesforce session ends.
 
 
 ## Shopify
@@ -1057,21 +1088,15 @@ Follow the below steps to connect to the Stripe API.
 1. On the top-right of your screen, ensure the **Test Mode** lightswitch is in the **off** position if you wish to use Live details, or **on** if you wish to use Test details.
 1. On the top-right of your screen, click **Developers**.
 1. On the left-hand sidebar, click **API Keys**.
-1. Copy the **Publishable Key** from Stripe and paste in the **Publishable Key** field in Consume.
-1. Copy the **Secret Key** from Stripe and paste in the **Secret Key** field in Consume.
+1. Copy the **Secret Key** from Stripe and paste in the **Client Secret** field in Consume.
+1. Go to your <a href="https://dashboard.stripe.com/settings/connect/onboarding-options/oauth" target="_blank">Connect OAuth settings</a> and enable OAuth.
+1. Add the value from the **Redirect URI** field in Consume as a redirect URI.
+1. Copy the client ID, which starts with `ca_`, from Stripe and paste in the **Client ID** field in Consume. Test and live details have different client IDs.
+1. In the **Scopes** field in Consume, add `read_write`. Stripe shows an error for anything else.
 
 
 ## SugarCRM
-Follow the below steps to connect to the SugarCRM API.
-
-### Connect to the SugarCRM API
-1. Go to <a href="https://sugarcrm.com/" target="_blank">SugarCRM</a> and login to your account.
-1. Click on your profile dropdown on the top-right of the screen, and select **Admin**.
-1. Find and click the **Configure API Platforms** link.
-1. Below the table of API Platforms, enter `Consume` in the add field, and click the **Add** button. This will add `Consume` to the table of platforms.
-1. Enter the username for your SugarCRM account in the **Username** field in Consume.
-1. Enter the password for your SugarCRM account in the **Password** field in Consume.
-1. Enter the full domain (including `https://`) for your SugarCRM account in the **Domain** field in Consume.
+The SugarCRM client can’t connect at the moment. SugarCRM needs your server’s address, along with the username and password of an account, and the client doesn’t have fields for these yet.
 
 
 ## TikTok
@@ -1140,6 +1165,7 @@ Follow the below steps to connect to the Tumblr API.
 1. In the **Default Callback URL** field, enter the value from the **Redirect URI** field in Consume.
 1. Copy the **OAuth Consumer Key** from Tumblr and paste in the **Client ID** field in Consume.
 1. Copy the **Secret Key** from Tumblr and paste in the **Client Secret** field in Consume.
+1. In the **Scopes** field in Consume, add `basic`, and `write` if you need it, along with `offline_access` so the connection can be refreshed without reconnecting.
 
 
 ## Twitch
@@ -1180,9 +1206,9 @@ Follow the below steps to connect to the Twitter API.
     - In the **Callback URI / Redirect URL** field, enter the value from the **Redirect URI** field in Consume.
 1. Click the **Save** button.
 1. Click the **Keys & Tokens** tab.
-1. Click the **Regenerate** button for the **API Key and Secret**.
-1. Copy the **Access Token** from Twitter and paste in the **Client ID** field in Consume.
-1. Copy the **Access Token Secret** from Twitter and paste in the **Client Secret** field in Consume.
+1. Under **Client ID**, copy the **Client ID** from Twitter and paste in the **Client ID** field in Consume.
+1. Copy the **Client Secret** from Twitter and paste in the **Client Secret** field in Consume.
+1. If you add scopes to the **Scopes** field in Consume, include `offline.access` so the connection can be refreshed without reconnecting. The defaults include it, but your own scopes replace them.
 
 
 ## Uber
@@ -1195,6 +1221,7 @@ Follow the below steps to connect to the Uber API.
 1. In the **Redirect URI** field, enter the value from the **Redirect URI** field in Consume.
 1. Copy the **Application ID** from Uber and paste in the **Client ID** field in Consume.
 1. Copy the **Client Secret** from Uber and paste in the **Client Secret** field in Consume.
+1. In the **Scopes** field in Consume, add the scopes your requests need, along with `offline_access` so the connection can be refreshed without reconnecting.
 
 
 ## Unsplash
@@ -1298,15 +1325,16 @@ Follow the below steps to connect to the Yahoo API.
 
 
 ## Yelp
-Follow the below steps to connect to the Yelp API.
+Yelp’s API uses an API key instead of OAuth, so the Yelp OAuth client can’t connect. Use a **Credentials** client instead.
 
 ### Connect to the Yelp API
-1. Go to <a href="https://www.yelp.com/fusion" target="_blank">Yelp</a> and login to your account.
-1. Navigate to **Manage App**.
-1. Fill in the form details.
-1. Click the **Create New App** button.
-1. Copy the **Client ID** from Yelp and paste in the **Client ID** field in Consume.
-1. Copy the **API Key** from Yelp and paste in the **Client Secret** field in Consume.
+1. Go to <a href="https://www.yelp.com/developers" target="_blank">Yelp</a> and login to your account.
+1. Create an app, and copy its **API Key**.
+1. In Consume, create a new **Credentials** client.
+1. In the **URL** field, enter `https://api.yelp.com/v3/`.
+1. In the **Headers** field, add a row with `Authorization` as the **Key**, and `Bearer` followed by a space and your API key as the **Value**.
+
+For a client with the handle `yelp`, search for businesses with `craft.consume.fetchData('yelp', 'GET', 'businesses/search', { query: { location: 'Melbourne' } })`.
 
 
 ## Zendesk

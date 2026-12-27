@@ -43,6 +43,7 @@ return [
   'Enter the address from your {provider} account’s REST API endpoint, such as `https://123-abc-456.mktorest.com`.' => 'Enter the address from your {provider} account’s REST API endpoint, such as `https://123-abc-456.mktorest.com`.',
   'Enter the full address of your {provider} server, including `https://`.' => 'Enter the full address of your {provider} server, including `https://`.',
   'Enter the URL for your endpoint.' => 'Enter the URL for your endpoint.',
+  'Enter the first part of your {provider} domain, without the region. If a US domain ends in `.us.auth0.com`, include `.us`, such as `my-tenant.us`.' => 'Enter the first part of your {provider} domain, without the region. If a US domain ends in `.us.auth0.com`, include `.us`, such as `my-tenant.us`.',
   'Enter the {label} for this provider.' => 'Enter the {label} for this provider.',
   'Enter your {provider} {label} here.' => 'Enter your {provider} {label} here.',
   'Enter your {provider} {label} if using here.' => 'Enter your {provider} {label} if using here.',
