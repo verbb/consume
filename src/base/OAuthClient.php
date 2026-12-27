@@ -46,6 +46,7 @@ abstract class OAuthClient extends Client implements OAuthProviderInterface
     use OAuthProviderTrait {
         getClient as private _getClient;
         getOAuthProvider as private _getOAuthProvider;
+        request as private _request;
     }
 
 
@@ -62,12 +63,31 @@ abstract class OAuthClient extends Client implements OAuthProviderInterface
             throw new Exception('OAuth 1 providers are not supported.');
         }
 
+        // Use Craft's Guzzle config for token requests as well, which a site behind a proxy relies on
+        $config = array_replace_recursive($provider->getHttpClient()->getConfig(), $this->_getGuzzleConfig());
+
         $provider->setHttpClient(ResponseLimiter::withClient(
-            $provider->getHttpClient(),
+            new GuzzleClient($config),
             Consume::$plugin->getSettings()->maxResponseBytes,
         ));
 
         return $provider;
+    }
+
+    public function request(string $method = 'GET', string $uri = '', array $options = [])
+    {
+        // Request options can also be given along with the client's handle, so use those as defaults
+        $defaults = $this->getProviderOptions();
+
+        if (isset($defaults['headers'], $options['headers'])) {
+            // Header names aren't case-sensitive, so the request's own replace a default in any case
+            $names = array_map('strtolower', array_keys($options['headers']));
+            $headers = array_filter($defaults['headers'], fn($name) => !in_array(strtolower($name), $names, true), ARRAY_FILTER_USE_KEY);
+
+            $options['headers'] = array_merge($headers, $options['headers']);
+        }
+
+        return $this->_request($method, $uri, array_merge($defaults, $options));
     }
 
     public function getClient(): GuzzleClient
