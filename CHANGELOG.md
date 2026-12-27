@@ -11,6 +11,7 @@
 - `fetchData()` now treats `get` the same as `GET`, so the result is cached.
 - A blank **Cache Duration** now uses the default of one hour. It used to keep data for as long as the cache allowed, which `0` still does.
 - Deleting an OAuth client now deletes its stored token as well.
+- The log now says when a client couldn’t be used because it’s missing, disabled or not connected.
 - `xml` and `csv` formats are now converted to an array for OAuth clients, as they are for Credentials clients. If your template converts the text itself, remove that step. ([#25](https://github.com/verbb/consume/issues/25))
 - CSV columns with a full stop in their heading now keep that heading, instead of being split into nested values.
 - Settings in `config/consume.php` that a client’s provider doesn’t have are now ignored, with a warning in the log. They used to cause an error, such as after changing a client’s provider.

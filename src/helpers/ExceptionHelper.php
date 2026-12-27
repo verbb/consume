@@ -1,6 +1,8 @@
 <?php
 namespace verbb\consume\helpers;
 
+use verbb\consume\exceptions\ClientUnavailableException;
+
 use GuzzleHttp\Exception\RequestException;
 
 class ExceptionHelper
@@ -19,6 +21,11 @@ class ExceptionHelper
      */
     public static function getSafeSummary(object $exception): string
     {
+        // Consume's own fixed text, so there's nothing private in it
+        if ($exception instanceof ClientUnavailableException) {
+            return $exception->getMessage();
+        }
+
         $summary = $exception::class;
 
         // Anonymous class names include the defining file and line after a null byte.

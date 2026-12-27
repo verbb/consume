@@ -4,6 +4,7 @@ namespace verbb\consume\services;
 use verbb\consume\Consume;
 use verbb\consume\base\OAuthClient;
 use verbb\consume\events\FetchEvent;
+use verbb\consume\exceptions\ClientUnavailableException;
 use verbb\consume\helpers\ExceptionHelper;
 use verbb\consume\helpers\ResponseLimiter;
 use verbb\consume\models\Settings;
@@ -200,7 +201,7 @@ class Service extends Component
                 $client = Consume::$plugin->getClients()->getClientByHandle($handle, enabledOnly: true);
 
                 if (!$client) {
-                    throw new Exception('Client missing or disabled.');
+                    throw new ClientUnavailableException('Client missing or disabled');
                 }
 
                 // Configure the client with any additional options passed in
@@ -209,7 +210,7 @@ class Service extends Component
                 if ($client instanceof OAuthClient) {
                     // Provide a nicer error message when token is missing
                     if (!$client->getToken()) {
-                        throw new Exception('Client token missing, please ensure the client is connected.');
+                        throw new ClientUnavailableException('Client token missing, please ensure the client is connected');
                     }
                 }
 
