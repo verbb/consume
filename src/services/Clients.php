@@ -293,7 +293,7 @@ class Clients extends Component
 
         if (!$isNewClient) {
             $storedClient = $this->createClient($clientRecord->toArray());
-            $connectionChanged = $clientRecord->type !== get_class($client) || $storedClient->settings !== $settings;
+            $connectionChanged = $clientRecord->type !== get_class($client) || $this->_getComparableSettings($storedClient->settings) !== $this->_getComparableSettings($settings);
             $previousHandle = $clientRecord->handle;
         }
 
@@ -435,6 +435,17 @@ class Clients extends Component
 
     // Private Methods
     // =========================================================================
+
+    private function _getComparableSettings(array $settings): array
+    {
+        // A menu posts "No" as `0`, but a client saved in code can have `null` or `false` stored for the same setting
+        return array_map(fn($value) => match (true) {
+            is_array($value) => $this->_getComparableSettings($value),
+            !$value => '',
+            is_scalar($value) => (string)$value,
+            default => $value,
+        }, $settings);
+    }
 
     private function _clients(): MemoizableArray
     {

@@ -25,6 +25,7 @@
 - Fixed PayPal and Docusign clients failing when the **Use Sandbox** environment variable isn’t set.
 - Fixed some clients being unable to connect while the system is offline.
 - Fixed being sent to the login page after connecting a client when `sameSiteCookieValue` is `Strict`, except on sites that use `headlessMode` or an empty `cpTrigger`.
+- Fixed OAuth clients being disconnected when they were saved with no change to their connection settings.
 - Fixed options passed with an OAuth client’s handle, such as `headers` and `query`, being ignored.
 - Fixed Salesforce and Square requests failing when given a relative endpoint.
 - Fixed OAuth token and account requests ignoring the `httpProxy` setting and `config/guzzle.php`.

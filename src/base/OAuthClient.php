@@ -53,6 +53,14 @@ abstract class OAuthClient extends Client implements OAuthProviderInterface
     // Public Methods
     // =========================================================================
 
+    public function init(): void
+    {
+        parent::init();
+
+        // Older versions could store blank rows, or the table's rows, which would look like a change the next time a client is saved
+        $this->normalizeScopes();
+    }
+
     public function getOAuthProvider(): OAuth1Provider|OAuth2Provider
     {
         $provider = $this->_getOAuthProvider();
