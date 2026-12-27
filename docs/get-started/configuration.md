@@ -37,7 +37,7 @@ Whether to enable the cache for data.
 
 **Type:** `mixed` · **Default:** `'PT1H'`
 
-When the cache is enabled, how long data is cached for. Accepts a [Date Interval](https://www.php.net/manual/en/dateinterval.construct.php) or a number of seconds.
+When the cache is enabled, how long data is cached for. Accepts a [Date Interval](https://www.php.net/manual/en/dateinterval.construct.php) or a number of seconds. Use `0` to keep data until the cache is cleared, or for as long as your cache allows. With `null`, or a blank field in the control panel, data is cached for one hour.
 :::
 
 ::: reference

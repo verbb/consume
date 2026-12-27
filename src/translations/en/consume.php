@@ -1,6 +1,7 @@
 <?php
 
 return [
+  'Accepts a [Date Interval](https://www.php.net/manual/en/dateinterval.construct.php) or a number of seconds. Leave blank to use one hour, or enter `0` to keep data until the cache is cleared.' => 'Accepts a [Date Interval](https://www.php.net/manual/en/dateinterval.construct.php) or a number of seconds. Leave blank to use one hour, or enter `0` to keep data until the cache is cleared.',
   'Account' => 'Account',
   'Add an option' => 'Add an option',
   'Add your first client' => 'Add your first client',
@@ -13,6 +14,7 @@ return [
   'Authorization URL' => 'Authorization URL',
   'CA' => 'CA',
   'Cache Duration' => 'Cache Duration',
+  'Cache Duration must be a date interval, such as “PT1H”, or a number of seconds.' => 'Cache Duration must be a date interval, such as “PT1H”, or a number of seconds.',
   'Client' => 'Client',
   'Client Credentials' => 'Client Credentials',
   'Client ID' => 'Client ID',
@@ -83,7 +85,6 @@ return [
   'Scopes' => 'Scopes',
   'Select the type of OAuth Grant to use.' => 'Select the type of OAuth Grant to use.',
   'Select your {provider} {label} here.' => 'Select your {provider} {label} here.',
-  'Set the cache duration. Accepts a [Date Interval](https://www.php.net/manual/en/dateinterval.construct.php) or a number of seconds.' => 'Set the cache duration. Accepts a [Date Interval](https://www.php.net/manual/en/dateinterval.construct.php) or a number of seconds.',
   'Settings' => 'Settings',
   'Shop Subdomain' => 'Shop Subdomain',
   'Store Name' => 'Store Name',

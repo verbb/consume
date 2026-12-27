@@ -80,7 +80,7 @@ class Service extends Component
         $settings = Consume::$plugin->getSettings();
 
         // `cacheDuration` / per-request `enableCache` live on the client opts (not Guzzle $options).
-        $cacheDuration = ArrayHelper::remove($clientOpts, 'cacheDuration', $settings->cacheDuration);
+        $cacheDuration = ArrayHelper::remove($clientOpts, 'cacheDuration', $settings->getCacheDuration());
 
         // Per-request: whether to read from cache first. Default matches plugin `enableCache` when omitted.
         $readFromCache = ArrayHelper::remove($clientOpts, 'enableCache', $settings->enableCache);
@@ -97,7 +97,8 @@ class Service extends Component
             return $this->fetchRawData($clientOpts, $method, $uri, $options);
         }
 
-        $seconds = ConfigHelper::durationInSeconds($cacheDuration);
+        // The settings form saves a number of seconds as a string, which would be read as a date interval
+        $seconds = ConfigHelper::durationInSeconds(is_numeric($cacheDuration) ? (int)$cacheDuration : $cacheDuration);
         $cacheTags = ['consume'];
         $clientHandle = is_string($clientOpts) ? $clientOpts : ($clientOpts['handle'] ?? null);
 

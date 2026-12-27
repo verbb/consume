@@ -7,6 +7,7 @@
 - Added a message when a **Query String** or **Headers** name is used twice on a Credentials client. Only the last one used to be saved.
 
 ### Changed
+- A blank **Cache Duration** now uses the default of one hour. It used to keep data for as long as the cache allowed, which `0` still does.
 - Deleting an OAuth client now deletes its stored token as well.
 - Settings in `config/consume.php` that a client’s provider doesn’t have are now ignored, with a warning in the log. They used to cause an error, such as after changing a client’s provider.
 - Updated Plugin Kit to 2.6.1 and the frontend build toolchain to Vite 8.3.8.
@@ -15,6 +16,7 @@
 - Fixed a high-severity cross-site scripting vulnerability.
 - Fixed Generic OAuth clients being unable to connect with the Authorization Code grant. If you have a custom client type that extends the Generic one and calls `getAuthorizationUrl()` to read the setting, use `App::parseEnv($this->authorizationUrl)` instead.
 - Fixed OAuth clients with no scopes set requesting an empty scope instead of the provider’s default scopes.
+- Fixed all GET requests failing when **Cache Duration** was saved as a number of seconds.
 - Fixed Credentials clients breaking after removing the first **Query String** or **Headers** row, or saving a blank **Headers** row. Also fixed an error when a `beforeSaveClient` listener added a header or query param by name.
 - Fixed being unable to save an enabled Apple client.
 - Fixed Mastodon clients being unable to connect. Enter your server’s address in the new **Instance URL** field.
@@ -40,6 +42,7 @@
 - Fixed a value of `0` in a Credentials client’s **Query String** or **Headers** being lost when the client is saved again.
 - Fixed environment variables set to `true` or `false` being sent as `1`, `0` or an empty header.
 - Fixed a trailing slash being removed from a Credentials client’s **URL**.
+- Fixed an error on the settings page when `cacheDuration` was set to a `DateInterval` object.
 - Fixed missing warnings for client fields set in `config/consume.php`.
 
 ## 2.0.27 - 2026-12-19

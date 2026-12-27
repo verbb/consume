@@ -35,10 +35,11 @@
     <div class="cache-settings {{ not settings.enableCache ? 'hidden' }}">
         {{ forms.textField({
             label: 'Cache Duration' | t('consume'),
-            instructions: 'Set the cache duration. Accepts a [Date Interval](https://www.php.net/manual/en/dateinterval.construct.php) or a number of seconds.' | t('consume'),
+            instructions: 'Accepts a [Date Interval](https://www.php.net/manual/en/dateinterval.construct.php) or a number of seconds. Leave blank to use one hour, or enter `0` to keep data until the cache is cleared.' | t('consume'),
             id: 'cacheDuration',
             name: 'cacheDuration',
-            value: settings.cacheDuration,
+            value: settings.cacheDuration.format is defined ? settings.cacheDuration.format('P%yY%mM%dDT%hH%iM%sS') : settings.cacheDuration,
+            errors: settings.getErrors('cacheDuration'),
             warning: macros.configWarning('cacheDuration', 'consume'),
         }) }}
     </div>
