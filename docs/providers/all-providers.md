@@ -952,6 +952,7 @@ Follow the below steps to connect to the Shopify API.
 1. Click the **Create App Manually** button, and give your app a name.
 1. Copy the **Client ID** from Shopify and paste in the **Client ID** field in Consume.
 1. Copy the **Client Secret** from Shopify and paste in the **Client Secret** field in Consume.
+1. In the **Shop Subdomain** field in Consume, enter the first part of your store’s `.myshopify.com` domain, such as `my-store`.
 
 
 ## Slack

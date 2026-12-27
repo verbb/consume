@@ -105,7 +105,8 @@ class Apple extends OAuthClient
 
     protected function defineRules(): array
     {
-        $rules = parent::defineRules();
+        // Apple uses a key file instead of a client secret, so there's no field for one
+        $rules = array_filter(parent::defineRules(), fn($rule) => !in_array('clientSecret', (array)($rule[0] ?? []), true));
         $rules[] = [['clientId', 'teamId', 'keyFileId', 'keyFilePath'], 'required'];
 
         return $rules;

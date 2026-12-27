@@ -38,7 +38,10 @@ class Shopify extends OAuthClient
     public function getOAuthProviderConfig(): array
     {
         $config = parent::getOAuthProviderConfig();
-        $config['shop'] = $this->getSubdomain();
+        $shop = preg_replace('~^https?://|/+$~', '', trim((string)$this->getSubdomain())) ?: null;
+
+        // The provider needs the full domain, but the field only asks for the subdomain
+        $config['shop'] = $shop && !str_contains($shop, '.') ? "$shop.myshopify.com" : $shop;
 
         return $config;
     }

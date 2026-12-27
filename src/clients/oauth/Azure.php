@@ -37,7 +37,9 @@ class Azure extends OAuthClient
     public function getOAuthProviderConfig(): array
     {
         $config = parent::getOAuthProviderConfig();
-        $config['tenant'] = $this->getTenant();
+
+        // The provider builds its login URLs from the tenant, so an empty value falls back to any account type.
+        $config['tenant'] = $this->getTenant() ?: 'common';
 
         return $config;
     }

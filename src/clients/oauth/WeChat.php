@@ -22,4 +22,20 @@ class WeChat extends OAuthClient
 
     public static string $providerHandle = 'weChat';
 
+
+    // Public Methods
+    // =========================================================================
+
+    public function getOAuthProviderConfig(): array
+    {
+        $config = parent::getOAuthProviderConfig();
+
+        // WeChat has its own names for these, and its provider only reads those
+        $config['appid'] ??= $this->getClientId();
+        $config['secret'] ??= $this->getClientSecret();
+        $config['redirect_uri'] ??= $this->getRedirectUri();
+
+        return $config;
+    }
+
 }
