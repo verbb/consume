@@ -1,1 +1,15 @@
+{% import '_includes/forms' as forms %}
+{% import 'verbb-base/_macros' as macros %}
+
 {% include 'consume/clients/oauth/_oauth' %}
+
+{{ macros.proxyField(fieldVariables, 'autosuggestField', {
+    label: 'API Domain' | t('consume'),
+    instructions: 'Enter the address from your {provider} account’s REST API endpoint, such as `https://123-abc-456.mktorest.com`.' | t('consume'),
+    name: 'apiDomain',
+    required: true,
+    suggestEnvVars: true,
+    value: client.apiDomain ?? '',
+    warning: macros.configWarning("clients.#{client.handle}.apiDomain", 'consume'),
+    errors: client.getErrors('apiDomain'),
+}) }}

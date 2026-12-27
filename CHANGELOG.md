@@ -9,6 +9,9 @@
 - Fixed a high-severity cross-site scripting vulnerability.
 - Fixed Generic OAuth clients being unable to connect with the Authorization Code grant. If you have a custom client type that extends the Generic one and calls `getAuthorizationUrl()` to read the setting, use `App::parseEnv($this->authorizationUrl)` instead.
 - Fixed OAuth clients with no scopes set requesting an empty scope instead of the provider’s default scopes.
+- Fixed Mastodon clients being unable to connect. Enter your server’s address in the new **Instance URL** field.
+- Fixed Marketo clients being unable to connect. Enter your account’s address in the new **API Domain** field.
+- Fixed Reddit clients being unable to connect. Enter a user agent in the new **User Agent** field.
 - Fixed Generic OAuth clients being unable to connect with the Password grant.
 - Fixed Shopify, Slack and TikTok clients joining multiple scopes with a space instead of a comma.
 

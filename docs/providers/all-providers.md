@@ -761,6 +761,8 @@ Follow the below steps to connect to the Marketo API.
 1. Under **Installed Services** find the **RollWorks API** and click the **View Details** button.
 1. Copy the **Client ID** from Marketo and paste in the **Client ID** field in Consume.
 1. Copy the **Client Secret** from Marketo and paste in the **Client Secret** field in Consume.
+1. Navigate to **Admin** → **Integration** → **Web Services**.
+1. Under **REST API**, copy the **Endpoint** from Marketo and paste in the **API Domain** field in Consume.
 
 
 ## Mastodon
@@ -775,6 +777,7 @@ Follow the below steps to connect to the Mastodon API.
 1. Click the **Submit** button.
 1. Copy the **Client Key** from Mastodon and paste in the **Client ID** field in Consume.
 1. Copy the **Client Secret** from Mastodon and paste in the **Client Secret** field in Consume.
+1. Enter the address of your Mastodon server, such as `https://mastodon.social`, in the **Instance URL** field in Consume.
 
 
 ## Meetup
@@ -904,6 +907,7 @@ Follow the below steps to connect to the Reddit API.
 1. In the **ARedirect URI** field, enter the value from the **Redirect URI** field in Consume.
 1. Copy the **Client ID** from Reddit and paste in the **Client ID** field in Consume.
 1. Copy the **Client Secret** from Reddit and paste in the **Client Secret** field in Consume.
+1. In the **User Agent** field in Consume, enter a user agent that names your app and Reddit account, such as `web:my-app:1.0 (by /u/username)`.
 
 
 ## Salesforce
