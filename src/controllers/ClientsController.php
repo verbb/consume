@@ -39,12 +39,12 @@ class ClientsController extends Controller
         ]);
     }
 
-    public function actionEditCredentials(?string $handle = null, ClientInterface $client = null): Response
+    public function actionEditCredentials(?string $handle = null, ?ClientInterface $client = null): Response
     {
         return $this->_edit('credentials', $handle, $client);
     }
 
-    public function actionEditOauth(?string $handle = null, ClientInterface $client = null): Response
+    public function actionEditOauth(?string $handle = null, ?ClientInterface $client = null): Response
     {
         return $this->_edit('oauth', $handle, $client);
     }
@@ -129,7 +129,7 @@ class ClientsController extends Controller
     // Private Methods
     // =========================================================================
 
-    public function _edit(string $type, ?string $handle = null, ClientInterface $client = null): Response
+    public function _edit(string $type, ?string $handle = null, ?ClientInterface $client = null): Response
     {
         $clientsService = Consume::$plugin->getClients();
 

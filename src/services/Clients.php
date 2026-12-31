@@ -535,7 +535,7 @@ class Clients extends Component
             ->orderBy(['sortOrder' => SORT_ASC]);
     }
 
-    private function _getClientRecordById(int $clientId = null): ?ClientRecord
+    private function _getClientRecordById(?int $clientId = null): ?ClientRecord
     {
         if ($clientId !== null) {
             $clientRecord = ClientRecord::findOne(['id' => $clientId]);
